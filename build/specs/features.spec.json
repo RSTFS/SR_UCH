@@ -710,6 +710,10 @@
       "smoke.generated.json",
       "ship.checklist.json"
     ],
+    "runtime_evidence": [
+      "health.actual.json",
+      "ui-ab-evidence.json"
+    ],
     "legacy_scripts": [
       "build/build.ps1",
       "build/run-tests.ps1",

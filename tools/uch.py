@@ -85,15 +85,27 @@ def run_script(rel):
         return False, '无法执行 %s: %s' % (rel, e)
 
 
+# 运行时证据（进游戏后由 uch.py rules --update 写入）：由 spec 声明，不参与生成物哈希，
+# 否则「跑完实机验证」本身就会把 GEN-002/GEN-004/MANIFEST-001 打红。
+def runtime_evidence():
+    try:
+        return set(js(SPEC)['toolchain'].get('runtime_evidence') or [])
+    except Exception:
+        return set()
+
+
 def gen_hashes(exclude_self=True):
     out = {}
     if not os.path.isdir(GENDIR):
         return out
+    ev = runtime_evidence()
     for f in sorted(os.listdir(GENDIR)):
         p = GENDIR + '/' + f
         if not os.path.isfile(p):
             continue
         if exclude_self and f == 'verify.manifest.json':
+            continue
+        if f in ev:
             continue
         out[f] = sha(p)
     return out
@@ -216,7 +228,7 @@ def C():
         # 这里要求声明集合 == 磁盘实际生成物集合（除 verify.manifest.json），双向卡住。
         bad = []
         if miss: bad.append('缺 ' + ', '.join(miss))
-        extra = gen_disk - gen_req - {'verify.manifest.json'}
+        extra = gen_disk - gen_req - {'verify.manifest.json'} - runtime_evidence()
         if extra: bad.append('声明外: ' + ', '.join(sorted(extra)))
         orphan = gen_req - gen_disk
         if orphan: bad.append('声明了但不在磁盘: ' + ', '.join(sorted(orphan)))
