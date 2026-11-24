@@ -65,7 +65,8 @@ namespace SR_UCH.Tweaks {
         private static int _cursorsAt = -9999;
         private static ZoomCamera _zc;
         private static int _zcAt = -9999;
-        private static FixCameraToBoundaries[] _fixers = new FixCameraToBoundaries[0];
+        private static readonly FixCameraToBoundaries[] _noFixers = new FixCameraToBoundaries[0];
+        private static FixCameraToBoundaries[] _fixers = _noFixers;
         private static int _fixersAt = -9999;
         private static readonly BoxCollider2D[] _wallCol = new BoxCollider2D[3];
 
@@ -185,8 +186,8 @@ namespace SR_UCH.Tweaks {
                 bool on = _on.Value && SRApi.GateMaster;
                 if (!on) {
                     if (_scanRunning) { _scanRunning = false; }
-                    ApplyCursorPiece(false);
-                    if (_applied) { Restore(); _applied = false; }
+                    // 从未应用过就不必每帧去扫光标：ApplyCursorPiece 内部要取 Cursors()。
+                    if (_applied) { ApplyCursorPiece(false); Restore(); _applied = false; }
                     return;
                 }
                 int __scene = -9999;
@@ -505,10 +506,13 @@ namespace SR_UCH.Tweaks {
         }
 
         private const int CursorRefreshEvery = 600;   // 10 秒兜底：正常只在换场景时重扫
+        private const int EmptyRescanFrames = 60;     // 空结果重扫间隔（1 秒）：比有结果时勤，新玩家/新对象 1 秒内可见
         private static PiecePlacementCursor[] Cursors() {
             int f = Time.frameCount;
             // 换场景由 SceneHook 清空缓存；场景内只有新玩家加入会新增光标，10 秒兜底即可。
-            if (_cursors != null && _cursors.Length > 0 && f - _cursorsAt < CursorRefreshEvery) return _cursors;
+            if (_cursors != null && _cursors.Length > 0) {
+                if (f - _cursorsAt < CursorRefreshEvery) return _cursors;
+            } else if (f - _cursorsAt < EmptyRescanFrames) return _cursors != null ? _cursors : _noCursors;
             _cursorsAt = f;
             try {
                 PiecePlacementCursor[] a = UnityEngine.Object.FindObjectsOfType<PiecePlacementCursor>();
@@ -519,6 +523,7 @@ namespace SR_UCH.Tweaks {
         private static global::Level[] Levels() {
             int f = Time.frameCount;
             if (_lvCache != null && _lvCache.Length > 0) return _lvCache;   // 换场景才失效
+            if (f - _lvCacheAt < EmptyRescanFrames) return _noLevels;         // 空结果 1 秒重扫一次，别每帧全场景找
             _lvCacheAt = f;
             try {
                 global::Level[] a = UnityEngine.Object.FindObjectsOfType<global::Level>();
@@ -533,7 +538,8 @@ namespace SR_UCH.Tweaks {
         }
         private static ZoomCamera Zc() {
             int f = Time.frameCount;
-            if (f - _zcAt < 600 && _zc != null) return _zc;   // 10 秒兜底；换场景会重置
+            if (_zc != null) { if (f - _zcAt < 600) return _zc; }        // 有相机：10 秒兜底，换场景会重置
+            else if (f - _zcAt < EmptyRescanFrames) return null;        // 无相机：1 秒重试，别每帧全场景找
             _zcAt = f;
             try {
                 ZoomCamera a = null; ZoomCamera[] zs = SRApi.FrameObjects<ZoomCamera>(); if (zs != null) for (int zi = 0; zi < zs.Length; zi++) { if (zs[zi] != null) { a = zs[zi]; break; } }
@@ -544,6 +550,7 @@ namespace SR_UCH.Tweaks {
         private static FixCameraToBoundaries[] Fixers() {
             int f = Time.frameCount;
             if (_fixers != null && _fixers.Length > 0) return _fixers;      // 换场景才失效
+            if (f - _fixersAt < EmptyRescanFrames) return _noFixers;        // 空结果 1 秒重扫一次
             _fixersAt = f;
             try {
                 FixCameraToBoundaries[] a = UnityEngine.Object.FindObjectsOfType<FixCameraToBoundaries>();

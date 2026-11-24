@@ -9,6 +9,7 @@ namespace SR_UCH.Tweaks {
     public partial class QuickAdjust {
         // 换关卡/换房间即失效：百分比只在一局内保持，不再跨房延续。
         private static string _keepRoom;
+        private static float _roomCheckAt = -999f;   // 房号检测节流（有保持值时才跑，0.5s 一次）
         private static void ResetHandicapOnRoomChange() {
             try {
                 string room = CurrentRoomKey();
@@ -42,8 +43,13 @@ namespace SR_UCH.Tweaks {
 
         private static void TickKeepHandicap() {
             try {
-                ResetHandicapOnRoomChange();
+                // 没有保持值时不用算房号：CurrentRoomKey 每帧要遍历大厅槽位 + 拼字符串，主菜单也照跑。
                 if (_keepHandicap <= 0) return;
+                if (Time.unscaledTime - _roomCheckAt >= 0.5f) {
+                    _roomCheckAt = Time.unscaledTime;
+                    ResetHandicapOnRoomChange();
+                    if (_keepHandicap <= 0) return;
+                }
                 if (Time.unscaledTime - _keepLastAt < 1f) return;
                 _keepLastAt = Time.unscaledTime;
                 foreach (Player p in PlayerManager.GetInstance()) {
@@ -80,6 +86,8 @@ namespace SR_UCH.Tweaks {
                     } catch (Exception __v) { SRApi.Guard.Log("QuickAdjust/核实 handicap", __v); }
                     // 100% 也要记住：它是当前生效值，归零等于放弃保持。
                     _keepHandicap = target;
+                    // 开始保持时记录当前房号，否则下一次检测会把"没记录"误判成换房。
+                    _keepRoom = CurrentRoomKey();
                     SRApi.NotifyT("评分百分比：{0}%", "Score percentage: {0}%", target);
                 }
                 else

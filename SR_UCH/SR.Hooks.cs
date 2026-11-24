@@ -36,6 +36,7 @@ public partial class SR {
         private const float UpgradeFactor = 0.8f;     //  <0.8 倍才恢复，避免抖动
         private const int TierSwitchFrames = 20;      // 档位切换最小间隔帧
         private static float _tickPressure = 1f;      // 平滑压力（1.0 = 用满预算）
+        private static float _tickSpentAvgMs;        // 平滑后的每帧实际耗时（ms）
         private static int _tickTier;                 // 0=全速 1=30Hz 2=10Hz
         private static int _tierChangedFrame = -1000;
         private static readonly List<TickHook> _frameEndHooks = new List<TickHook>();
@@ -187,7 +188,11 @@ public partial class SR {
                     }
                 }
             }
-            if (ReferenceEquals(hooks, _tickHooks)) UpdateTickBudget(spentMs / TickBudgetMs);
+            if (ReferenceEquals(hooks, _tickHooks)) {
+                // 每帧真实均耗：分档后单帧 spent 会忽高忽低，平滑值才代表稳定开销。
+                _tickSpentAvgMs = _tickSpentAvgMs * 0.9f + spentMs * 0.1f;
+                UpdateTickBudget(spentMs / TickBudgetMs);
+            }
             PublishTickProfile(now);
         }
 
@@ -204,10 +209,22 @@ public partial class SR {
                 _tickTier = want;
                 _tierChangedFrame = Time.frameCount;
                 float interval = want == 2 ? 0.1f : (want == 1 ? 1f / 30f : 0f);
+                // 错开首次到期时间：全给同一个 Interval 会让所有钩子挤在同一帧，形成 8ms 的周期性尖峰。
+                float now = Time.realtimeSinceStartup;
+                int throttled = 0;
+                for (int i = 0; i < _tickHooks.Count; i++) {
+                    TickHook h = _tickHooks[i];
+                    if (h == null || IsInputHookName(h.Name)) continue;
+                    throttled++;
+                }
+                int seq = 0;
                 for (int i = 0; i < _tickHooks.Count; i++) {
                     TickHook h = _tickHooks[i];
                     if (h == null) continue;
-                    h.Interval = IsInputHookName(h.Name) ? 0f : interval;
+                    if (IsInputHookName(h.Name)) { h.Interval = 0f; h.NextDue = 0f; continue; }
+                    h.Interval = interval;
+                    h.NextDue = interval > 0f ? now + interval * (seq / Mathf.Max(1f, (float)throttled)) : 0f;
+                    seq++;
                 }
                 // 仅开着 Tick Profiling 时写日志，否则是噪音。
                 if (TickProfilingEnabled)
@@ -243,17 +260,20 @@ public partial class SR {
                 if (_tickProfTop.Count == 0) return;
                 _tickProfTop.Sort(delegate (TickHook a, TickHook b) { return b.AvgMs.CompareTo(a.AvgMs); });
                 int n = Mathf.Min(5, _tickProfTop.Count);
-                float total = 0f;
-                for (int i = 0; i < _tickProfTop.Count; i++) total += _tickProfTop[i].AvgMs;
                 StringBuilder sb = new StringBuilder();
-                sb.Append("[性能] 帧钩子合计 ").Append(total.ToString("0.00")).Append("ms（")
-                  .Append(_tickProfTop.Count).Append(" 个）预算档位 ").Append(_tickTier);
+                // 口径说明：逐钩 AvgMs 是「单次调用」耗时；分档后各钩频率不同，直接相加会虚高。
+                // 每帧真实开销用 _tickSpentAvgMs（每帧实际花费的平滑值）。
+                sb.Append("[性能] 每帧均耗 ").Append(_tickSpentAvgMs.ToString("0.00")).Append("ms")
+                  .Append("（").Append(_tickProfTop.Count).Append(" 个钩子）预算 ")
+                  .Append(TickBudgetMs.ToString("0.0")).Append("ms/帧 档位 ").Append(_tickTier);
                 for (int i = 0; i < n; i++) {
                     TickHook h = _tickProfTop[i];
-                    string mark = h.AvgMs >= TickBadMs ? " !!" : (h.AvgMs >= TickWarnMs ? " !" : "");
-                    sb.Append(" | ").Append(h.Name).Append(' ').Append(h.AvgMs.ToString("0.00")).Append("ms")
-                      .Append(mark)
-                      .Append(h.Overruns > 0 ? "×" + h.Overruns : "");
+                    // 标注只对近乎每帧的钩子有意义：0.5s 才跑一次的钩子单次 0.4ms 对每帧预算无影响。
+                    bool perFrame = h.Interval <= 0f;
+                    string mark = !perFrame ? "" : (h.AvgMs >= TickBadMs ? " !!" : (h.AvgMs >= TickWarnMs ? " !" : ""));
+                    sb.Append(" | ").Append(h.Name).Append(' ').Append(h.AvgMs.ToString("0.00")).Append("ms/次");
+                    if (h.Interval > 0f) sb.Append('@').Append((1f / h.Interval).ToString("0")).Append("Hz");
+                    sb.Append(mark);
                 }
                 LogInfo(sb.ToString());
             } catch (Exception __ex) { Guard.Log("帧钩子性能剖析", __ex); }
@@ -289,14 +309,15 @@ public partial class SR {
                 // 按名字排序：按耗时排会让行每 0.5 秒换位，肉眼无法追踪。
                 all.Sort(delegate (TickHook a, TickHook b) { return string.Compare(a.Name, b.Name, System.StringComparison.Ordinal); });
                 StringBuilder sb = new StringBuilder();
-                float total = 0f;
-                for (int i = 0; i < all.Count; i++) total += all[i].AvgMs;
-                sb.Append("帧钩子 ").Append(all.Count).Append(" 个，合计 ").Append(total.ToString("0.00")).AppendLine("ms");
+                sb.Append("帧钩子 ").Append(all.Count).Append(" 个，每帧均耗 ")
+                  .Append(_tickSpentAvgMs.ToString("0.00")).Append("ms（预算 ")
+                  .Append(TickBudgetMs.ToString("0.0")).AppendLine("ms/帧）");
                 int n = Mathf.Min(15, all.Count);
                 for (int i = 0; i < n; i++) {
                     TickHook h = all[i];
                     if (h.AvgMs <= 0.001f) break;
-                    sb.Append("  ").Append(h.AvgMs.ToString("0.000")).Append("ms  ").Append(h.Name)
+                    sb.Append("  ").Append(h.AvgMs.ToString("0.000")).Append("ms/次").Append(h.Interval > 0f ? "@" + (1f / h.Interval).ToString("0") + "Hz" : "@每帧")
+                      .Append("  ").Append(h.Name)
                       .Append("  调用=").Append(h.Calls).Append("  超限=").Append(h.Overruns).AppendLine();
                 }
                 return sb.ToString();
