@@ -1,0 +1,12 @@
+{
+  "schema": 2,
+  "source": "D:/EF/Steam/steamapps/common/Ultimate Chicken Horse/BepInEx/LogOutput.log",
+  "values": {
+    "ok": "OK",
+    "patches": "42/42",
+    "reflection": "42/42",
+    "api": "164/164",
+    "features": "29",
+    "contract": "2"
+  }
+}

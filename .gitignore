@@ -24,6 +24,8 @@ build/specs/generated/*
 !build/specs/generated/slots.generated.json
 !build/specs/generated/slots.declared.cs.txt
 !build/specs/generated/removal-plan.json
+# 实机自检证据：进游戏取 [SR.SelfTest] 后由 uch.py rules --update 写入，需入库（不参与生成物哈希）
+!build/specs/generated/health.actual.json
 # 编译输入必须入库：fresh clone 直接 dotnet build 不需要先 materialize。
 !build/specs/generated/compile.targets
 !build/specs/generated/references.props
