@@ -1,0 +1,10 @@
+<Project>
+  <!-- 两个测试工程共用 tests\ 目录：默认 obj/bin 会互相覆盖，
+       导致 dotnet run 可能执行另一套测试的产物（-Verify 的"单测"行会随机报 144 或 785）。
+       按工程名分目录，产物互不干扰。 -->
+  <Import Project="$(MSBuildThisFileDirectory)..\Directory.Build.props" />
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)obj\$(MSBuildProjectName)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(MSBuildThisFileDirectory)bin\$(MSBuildProjectName)\</BaseOutputPath>
+  </PropertyGroup>
+</Project>
