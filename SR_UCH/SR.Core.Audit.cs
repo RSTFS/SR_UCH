@@ -313,27 +313,90 @@ public partial class SR {
             } catch (Exception __ex) { Guard.Log("清理孤儿键", __ex); return 0; }
         }
 
+        // 已确认废弃的键（旧设计残留：混乱牌组逐卡 Min/Max 已被"勾选进池"取代；
+        // 布局预设的独立排序下拉已改为表头点击，Sort Mode 不再被读）。
+        // 只在这些键「全部」出现在孤儿集合时自动清理一次；只要混入任何别的孤儿就只报警不动手。
+        private static readonly string[] KnownDeadOrphans = new string[] {
+            "[混乱牌组] Low gravity Min", "[混乱牌组] Low gravity Max",
+            "[混乱牌组] High gravity Min", "[混乱牌组] High gravity Max",
+            "[混乱牌组] Weak jump Min", "[混乱牌组] Weak jump Max",
+            "[混乱牌组] Slow sprint Min", "[混乱牌组] Slow sprint Max",
+            "[混乱牌组] Slow platforms Min", "[混乱牌组] Slow platforms Max",
+            "[混乱牌组] High jump Min", "[混乱牌组] High jump Max",
+            "[混乱牌组] Fast sprint Min", "[混乱牌组] Fast sprint Max",
+            "[混乱牌组] Fast platforms Min", "[混乱牌组] Fast platforms Max",
+            "[混乱牌组] Crawl sprint Min", "[混乱牌组] Crawl sprint Max",
+            "[混乱牌组] Frozen platforms Min", "[混乱牌组] Frozen platforms Max",
+            "[Building Presets] Sort Mode",
+        };
+
+        // "尚未生成"而非孤儿：UI 页签记忆键（动态键名）与按需 Bind 的快捷键条目。
+        private static bool IsPendingOrphan(ConfigDefinition d) {
+            if (d.Section == "UI" && d.Key != null && d.Key.StartsWith("Page ", StringComparison.Ordinal)) return true;
+            if (d.Section == "Hotkeys") return true;
+            if (d.Section == "Settings" && d.Key != null && d.Key.StartsWith("组合键", StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        // 只清点名的那几个键（不碰 pending 项）；成功返回 true。
+        // 必须同时从 BepInEx 的内存孤儿表移除：只改文件的话，配置一保存（改任何条目）就会把它们写回来。
+        private static bool AutoCleanDeadOrphans(List<string> pairs) {
+            try {
+                ConfigFile cfg = _internalConfig;
+                if (cfg == null || pairs == null || pairs.Count == 0) return false;
+                string path = cfg.ConfigFilePath;
+                if (string.IsNullOrEmpty(path) || !System.IO.File.Exists(path)) return false;
+                for (int i = 0; i < pairs.Count; i++) {
+                    string[] kv = pairs[i].Split(new[] { ConfigMigration.AuditSep }, StringSplitOptions.None);
+                    if (kv.Length != 2) continue;
+                    try { System.Collections.IDictionary orphan = ReadOrphanDict(); if (orphan != null) orphan.Remove(new ConfigDefinition(kv[0], kv[1])); }
+                    catch (Exception __rm) { Guard.Log("孤儿键/自动清理内存表", __rm); }
+                }
+                string text = System.IO.File.ReadAllText(path, System.Text.Encoding.UTF8);
+                string newText = ConfigMigration.RemovePairs(text, pairs);
+                if (newText == text) return false;          // 文件里已经没有，交给下一轮统计
+                if (!ConfigMigration.WriteCfgAtomic(path, newText, "孤儿键自动清理")) return false;
+                cfg.Reload();
+                ClearEntryCache();
+                LogInfo("[SR.Cfg] 已自动清理 " + pairs.Count + " 个废弃配置键（旧版残留，原文件已留 .bak）");
+                return true;
+            } catch (Exception __ex) { Guard.Log("孤儿键/自动清理写盘", __ex); return false; }
+        }
+
+        private static bool IsKnownDeadOrphan(string token) {
+            if (string.IsNullOrEmpty(token)) return false;
+            for (int i = 0; i < KnownDeadOrphans.Length; i++)
+                if (string.Equals(KnownDeadOrphans[i], token, StringComparison.Ordinal)) return true;
+            return false;
+        }
+
         private static void OrphanAudit() {
             OrphanKeyCount = 0;
             OrphanPendingCount = 0;
+            List<string> dead = null;          // 命中的已知废弃键（用于一次性自动清理）
+            bool unknown = false;              // 存在名单外的真孤儿：保持原样，只报警
             try {
                 if (_internalConfig == null) return;
                 System.Collections.IDictionary dict = ReadOrphanDict();
                 if (dict == null) return;
+                foreach (System.Collections.DictionaryEntry __de in dict) {
+                    ConfigDefinition __d = __de.Key is ConfigDefinition ? (ConfigDefinition)__de.Key : default(ConfigDefinition);
+                    if (string.IsNullOrEmpty(__d.Section) || string.IsNullOrEmpty(__d.Key)) continue;
+                    if (IsPendingOrphan(__d)) continue;
+                    string __tok = "[" + __d.Section + "] " + __d.Key;
+                    if (IsKnownDeadOrphan(__tok)) { if (dead == null) dead = new List<string>(); dead.Add(__d.Section + ConfigMigration.AuditSep + __d.Key); }
+                    else unknown = true;
+                }
+                if (dead != null && !unknown) {
+                    try {
+                        if (AutoCleanDeadOrphans(dead)) return;
+                    } catch (Exception __ac) { Guard.Log("孤儿键/自动清理", __ac); }
+                }
                 System.Text.StringBuilder real = new System.Text.StringBuilder();
                 foreach (System.Collections.DictionaryEntry de in dict) {
                     ConfigDefinition def = de.Key is ConfigDefinition ? (ConfigDefinition)de.Key : default(ConfigDefinition);
-                    // 页签记忆键（[UI] Page XXX）是动态键名，静态扫描看不到 Bind，不能算孤儿。
-                    if (def.Section == "UI" && def.Key != null && def.Key.StartsWith("Page ", StringComparison.Ordinal)) {
-                        OrphanPendingCount++;
-                        continue;
-                    }
-                    // 快捷键条目按需生成（新建时才 Bind），审计早于生成，只是尚未生成而非孤儿。
-                    if (def.Section == "Hotkeys"
-                        || (def.Section == "Settings" && def.Key != null && def.Key.StartsWith("组合键", StringComparison.Ordinal))) {
-                        OrphanPendingCount++;
-                        continue;
-                    }
+                    // 页签记忆键 / 按需生成的快捷键：尚未生成而非孤儿。
+                    if (IsPendingOrphan(def)) { OrphanPendingCount++; continue; }
                     OrphanKeyCount++;
                     AuditOrphan = OrphanKeyCount;
                     if (real.Length > 0) real.Append(" | ");
