@@ -85,7 +85,7 @@ namespace SR_UCH.Tweaks {
                 TierColor[i] = ParseColor(_tierColors[i].Value, TierColorDefault[i]);
                 System.EventHandler __h__tierColors_i__1 = (s2, e2) => { TierColor[ti] = ParseColor(_tierColors[ti].Value, TierColorDefault[ti]); };
                 _tierColors[i].SettingChanged += __h__tierColors_i__1;
-                Sub.Revoke(() => _tierColors[i].SettingChanged -= __h__tierColors_i__1);
+                Sub.Revoke(() => _tierColors[ti].SettingChanged -= __h__tierColors_i__1);
                 TweakCfg.Entry(Sec, "Tier Color " + i, TierZh[i] + "颜色", TierEn[i] + " color",
                     TierZh[i] + "的颜色\n品质光芒按档位取这里的前景色\n十六进制格式（#RRGGBB）",
                     TierEn[i] + " color\nthe glow uses this colour for that tier\nhex format (#RRGGBB)");
