@@ -1,0 +1,76 @@
+{
+  "schema": "sr.audit.risk_sequences/1",
+  "model": "tests/RiskSequenceModel.cs",
+  "test_suite": "RiskSequenceSuite",
+  "random_cases": 2048,
+  "steps_per_case": 80,
+  "sequences": [
+    {
+      "id": "freecam-fov",
+      "events": ["FreeCamToggle", "FreeCamCameraChanged", "FreeCamReset"],
+      "invariant": "开启时快照=BaseFov 且当前 FOV=DesiredFov；关闭/重置时 FOV=BaseFov 且快照=NoValue。",
+      "test": "序列 FreeCam"
+    },
+    {
+      "id": "levelbounds-camera",
+      "events": ["BoundsToggle", "BoundsRestore", "BoundsSceneReset"],
+      "invariant": "关闭/还原后 isCameraConfigured=false 且 FixCamera 启用；开启时相反。",
+      "test": "序列 Bounds"
+    },
+    {
+      "id": "partybox-host",
+      "events": ["PartyBoxSetClient", "PartyBoxRefresh", "PartyBoxClose", "PartyBoxAdvance", "PartyBoxSetHost"],
+      "invariant": "客机状态下 BoxBusyUntil 必须为 0；只有房主 refresh 才能开忙碌窗口。",
+      "test": "序列 PartyBox"
+    },
+    {
+      "id": "destroyblocks-perm",
+      "events": ["DestroySetHost", "DestroySetClient", "DestroyAllow", "DestroyDeny", "DestroyAttempt"],
+      "invariant": "销毁计数只能来自曾获准的尝试；无权限尝试只进入 denied。",
+      "test": "序列 Destroy"
+    },
+    {
+      "id": "online-join-timeout",
+      "events": ["OnlineJoin", "OnlineTick", "OnlineReset"],
+      "invariant": "未武装时 deadline=0；武装后阶段只向前；1.5 < 4 < 8 与硬切 2 秒保持单调。",
+      "test": "序列 Online"
+    }
+  ],
+  "safe_defaults": [
+    {
+      "feature": "FreeCam",
+      "file": "Features/Experiments.Misc.cs",
+      "needle": "Config.Bind(\"自由模式\", \"Free Camera\", false"
+    },
+    {
+      "feature": "LevelBoundsUnlock",
+      "file": "Features/Experiments.LevelBounds.cs",
+      "needle": "Config.Bind(\"Experiments\", \"Level Bounds\", false"
+    },
+    {
+      "feature": "AutoPartyItem",
+      "file": "Features/Level.AutoPartyItem.cs",
+      "needle": "Config.Bind(\"Level\", \"Auto Party Item\", false"
+    },
+    {
+      "feature": "PartyGlow",
+      "file": "Features/PartyGlow.cs",
+      "needle": "Config.Bind(Sec, \"Enabled\", false"
+    },
+    {
+      "feature": "DestroyBlocks",
+      "file": "Features/DestroyBlocks.cs",
+      "needle": "Config.Bind(\"Destroy Blocks\", \"Enabled\", false"
+    },
+    {
+      "feature": "LevelPartyBox/Refresh",
+      "file": "Features/Level.PartyBox.cs",
+      "needle": "Config.Bind(\"Level\", \"Refresh Party Box Key\", KeyCode.None"
+    },
+    {
+      "feature": "LevelPartyBox/Close",
+      "file": "Features/Level.PartyBox.cs",
+      "needle": "Config.Bind(\"Level\", \"Close Party Box Key\", KeyCode.None"
+    }
+  ]
+}

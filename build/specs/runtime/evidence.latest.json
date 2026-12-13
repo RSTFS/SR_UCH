@@ -1,0 +1,61 @@
+{
+  "schema": "sr.runtime/1",
+  "generated_by": "tools/collect_runtime.py",
+  "collected_at": "2026-12-13T12:42:32",
+  "host": "RSTFS",
+  "log": {
+    "path": "D:\\EF\\Steam\\steamapps\\common\\Ultimate Chicken Horse\\BepInEx\\LogOutput.log",
+    "bytes": 7720,
+    "sha256": "f9510221a285d60178ee1f4d5fc115fd955763aee07c89b454e3f308a91d59bd"
+  },
+  "verdict": "ok",
+  "parsed": {
+    "selftest": {
+      "verdict": "OK",
+      "game_version": "1.13.13.779.4563fd9.REL",
+      "contract": "v2",
+      "patches": {
+        "hit": 42,
+        "total": 42
+      },
+      "reflection": {
+        "hit": 42,
+        "total": 42
+      },
+      "features": 30,
+      "api": {
+        "hit": 164,
+        "total": 164
+      }
+    },
+    "boot_ms": {
+      "SetupStandaloneConfig": 12,
+      "MigrateLegacyConfigNames": 0,
+      "AssemblyResolve": 0,
+      "InjectApiSinks": 26,
+      "PatchOwnConfigFile": 3,
+      "InitializeTweaks": 2072,
+      "LoadExternal": 244,
+      "InitializeTweaks(late)": 1,
+      "RebuildFeatureManifest": 144,
+      "NetHandshake": 0
+    },
+    "gate": {
+      "patch_targets": 36,
+      "per_frame": 10
+    },
+    "config_cleaned": null,
+    "patch_attribution": {
+      "scanned": 55,
+      "ours": 36,
+      "others": 10,
+      "mods": [
+        "BepInEx.Preloader",
+        "SR_UCH_EX",
+        "UCH Raft Night Sky 0.1.0",
+        "WalljumpBugFix 1.0.0"
+      ]
+    }
+  },
+  "note": "帧预算未采（需 profiler 侧埋点）；本文件只记日志可判定的事实"
+}

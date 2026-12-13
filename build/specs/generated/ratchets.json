@@ -37,7 +37,6 @@
     "Features/Experiments.Scene.cs": 3,
     "Features/FreePlay.Self.cs": 13,
     "Features/HUD.State.cs": 1,
-    "Features/Level.AutoPartyItem.cs": 1,
     "Features/Level.PartyBox.cs": 1,
     "Features/Level.Snapshot.cs": 2,
     "Features/Online.Filters.cs": 1,
@@ -47,11 +46,10 @@
     "Features/Online.cs": 3,
     "Features/PlayerTracker.cs": 1,
     "Features/QuickAdjust.Respawn.cs": 2,
-    "Features/QuickAdjust.Score.cs": 3,
     "Features/QuickAdjust.cs": 1,
-    "MainPlugin.cs": 20
+    "MainPlugin.cs": 22
   },
-  "silent_catch_total": 173,
+  "silent_catch_total": 171,
   "api_level": {
     "ApiLevel": 16,
     "members": 649

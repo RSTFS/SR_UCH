@@ -1,0 +1,42 @@
+{
+  "schema": "sr.contracts.overrides/1",
+  "note": "逐绑定手写语义（读补丁体后写），优先级高于注册表/注释抽取；用于把“功能级说明”收口到“这条绑定改了什么”",
+  "entries": {
+    "ChaosRule.771": {
+      "feature": "NetMsgId",
+      "semantic": "混沌规则同步用自定义消息号 771；由 NetMsgId.Register 登记归属，撞号进 Conflicts，禁止在功能里直写裸数字"
+    },
+    "ChaosCard.772": {
+      "feature": "NetMsgId",
+      "semantic": "混沌卡牌同步用自定义消息号 772；集中登记只为避免与其他 BepInEx 插件撞号，使用点须走 Register"
+    },
+    "ChaosHello.773": {
+      "feature": "NetMsgId",
+      "semantic": "混沌握手用自定义消息号 773；集中登记防撞号，Register 记录归属，重号在 Conflicts 可见"
+    },
+    "ChaosKill.774": {
+      "feature": "NetMsgId",
+      "semantic": "混沌击杀广播用自定义消息号 774；集中登记防撞号，禁止功能内写裸数字"
+    },
+    "Character.UpdateSuicidalState": {
+      "feature": "QuickAdjust.QuickSwitch",
+      "semantic": "挑战模式后置：本地角色死亡（Dead/Dying/LocallyDead 且未成功）后按阈值补发重试，避免卡死局；非挑战/非本地角色直接放行"
+    },
+    "FreePlacementPatch.FreePlacementPatch": {
+      "feature": "sr.buildingtools",
+      "semantic": "动态补丁集：对 PiecePlacementCursor.SetPiece / FixedUpdate 与 PartyCursor.FixedUpdate 后置，GridOverride 开时改写落点为 0.01 格；逐个判空再 yield，任一取不到只跳过不拖垮整体"
+    },
+    "LobbyManager.ReloadScene": {
+      "feature": "Level.Reload",
+      "semantic": "重载开始时把断连宽限延长 20 秒（前缀只写 _reloadGraceUntil）；宽限期内 DisconnectBrokenClients 前缀返回 false 跳过断连检查，保分快照依赖此窗口"
+    },
+    "MainMenu": {
+      "feature": "Online.Watchdog",
+      "semantic": "主菜单场景名：联机看门狗以它判定已回大厅，据此收起房主解散提示；场景名匹配是看门狗的唯一判据"
+    },
+    "SceneManagerWrapper.LoadSceneAsync": {
+      "feature": "sr.splashtools",
+      "semantic": "异步加载前缀：开启温柔加载且非 MainMenu 时抑制原版并由 SR 接管；MainMenu 必须让路（走 AbortGameInProgress 特例），异常一律放行返回 true"
+    }
+  }
+}

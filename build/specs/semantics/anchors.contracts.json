@@ -1,0 +1,946 @@
+{
+  "schema": "sr.contracts/1",
+  "note": "语义来自作者文字（注册表/补丁点注释/文件头说明），失效降级为统一口径+具体绑定",
+  "entries": [
+    {
+      "kind": "reflection",
+      "type": "AcceptableValueRange`1",
+      "member": "Max",
+      "binding": "AcceptableValueRange`1.Max",
+      "feature": "SR.Settings",
+      "semantic": "悬浮条目：显示数值范围",
+      "semantic_source": "registry",
+      "degrade": "SR.Settings 的自检项 AcceptableValueRange`1.Max 报 miss → SR.Settings 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "AcceptableValueRange`1",
+      "member": "Min",
+      "binding": "AcceptableValueRange`1.Min",
+      "feature": "SR.Settings",
+      "semantic": "悬浮条目：显示数值范围",
+      "semantic_source": "registry",
+      "degrade": "SR.Settings 的自检项 AcceptableValueRange`1.Min 报 miss → SR.Settings 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "ChallengeControl",
+      "member": "runStarted",
+      "binding": "ChallengeControl.runStarted",
+      "feature": "sr.roundhud",
+      "semantic": "HUD（挑战是否已开始）",
+      "semantic_source": "registry",
+      "degrade": "sr.roundhud 的自检项 ChallengeControl.runStarted 报 miss → sr.roundhud 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "ChallengeControl",
+      "member": "runTime",
+      "binding": "ChallengeControl.runTime",
+      "feature": "sr.roundhud",
+      "semantic": "HUD（挑战计时）",
+      "semantic_source": "registry",
+      "degrade": "sr.roundhud 的自检项 ChallengeControl.runTime 报 miss → sr.roundhud 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "net_magic",
+      "type": "ChaosCard",
+      "member": "",
+      "binding": "ChaosCard.772",
+      "feature": "NetMsgId",
+      "semantic": "混沌卡牌同步用自定义消息号 772；集中登记只为避免与其他 BepInEx 插件撞号，使用点须走 Register",
+      "semantic_source": "manual",
+      "degrade": "NetMsgId 的自检项 ChaosCard.772 报 miss → NetMsgId 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "net_magic",
+      "type": "ChaosHello",
+      "member": "",
+      "binding": "ChaosHello.773",
+      "feature": "NetMsgId",
+      "semantic": "混沌握手用自定义消息号 773；集中登记防撞号，Register 记录归属，重号在 Conflicts 可见",
+      "semantic_source": "manual",
+      "degrade": "NetMsgId 的自检项 ChaosHello.773 报 miss → NetMsgId 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "net_magic",
+      "type": "ChaosKill",
+      "member": "",
+      "binding": "ChaosKill.774",
+      "feature": "NetMsgId",
+      "semantic": "混沌击杀广播用自定义消息号 774；集中登记防撞号，禁止功能内写裸数字",
+      "semantic_source": "manual",
+      "degrade": "NetMsgId 的自检项 ChaosKill.774 报 miss → NetMsgId 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "net_magic",
+      "type": "ChaosRule",
+      "member": "",
+      "binding": "ChaosRule.771",
+      "feature": "NetMsgId",
+      "semantic": "混沌规则同步用自定义消息号 771；由 NetMsgId.Register 登记归属，撞号进 Conflicts，禁止在功能里直写裸数字",
+      "semantic_source": "manual",
+      "degrade": "NetMsgId 的自检项 ChaosRule.771 报 miss → NetMsgId 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "AttemptRespawn",
+      "binding": "Character.AttemptRespawn",
+      "feature": "sr.quickadjust",
+      "semantic": "重生延迟：游戏每次自动重走 Character.AttemptRespawn，延迟窗口内抑制它，窗口过后放行。",
+      "semantic_source": "patch-comment",
+      "degrade": "sr.quickadjust 的自检项 Character.AttemptRespawn 报 miss → sr.quickadjust 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "Enable",
+      "binding": "Character.Enable",
+      "feature": "sr.quickadjust",
+      "semantic": "出生无敌：挂无敌计时（挑战/自由模式）。",
+      "semantic_source": "patch-comment",
+      "degrade": "sr.quickadjust 的自检项 Character.Enable 报 miss → sr.quickadjust 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "FixedUpdate",
+      "binding": "Character.FixedUpdate",
+      "feature": "sr.freeplay.self",
+      "semantic": "飞天与无敌续期合并到一个 FixedUpdate 后缀，减少每物理帧 Harmony 调用。",
+      "semantic_source": "patch-comment",
+      "degrade": "sr.freeplay.self 的自检项 Character.FixedUpdate 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "KillCharacter",
+      "binding": "Character.KillCharacter",
+      "feature": "sr.freeplay.self",
+      "semantic": "角色死亡唯一入口（含强制致死）；SR 的击杀统计只能挂这里",
+      "semantic_source": "hand",
+      "degrade": "sr.freeplay.self 的自检项 Character.KillCharacter 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "Character",
+      "member": "KillCharacter",
+      "binding": "Character.KillCharacter",
+      "feature": "sr.freeplay.self",
+      "semantic": "角色死亡唯一入口（含强制致死）；SR 的击杀统计只能挂这里",
+      "semantic_source": "hand",
+      "degrade": "sr.freeplay.self 的自检项 Character.KillCharacter 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "Update",
+      "binding": "Character.Update",
+      "feature": "QuickAdjust.Respawn",
+      "semantic": "每帧补丁：异常须就地兜住，否则 Harmony 每帧记日志且功能静默失效。",
+      "semantic_source": "patch-comment",
+      "degrade": "QuickAdjust.Respawn 的自检项 Character.Update 报 miss → QuickAdjust.Respawn 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "UpdateHoldBIndicator",
+      "binding": "Character.UpdateHoldBIndicator",
+      "feature": "QuickAdjust.QuickSwitch",
+      "semantic": "UpdateHoldBIndicator 是设 SuicideTime 处，Postfix 覆盖为配置值并同步 SwitchTime。",
+      "semantic_source": "patch-comment",
+      "degrade": "QuickAdjust.QuickSwitch 的自检项 Character.UpdateHoldBIndicator 报 miss → QuickAdjust.QuickSwitch 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "UpdateSuicidalState",
+      "binding": "Character.UpdateSuicidalState",
+      "feature": "QuickAdjust.QuickSwitch",
+      "semantic": "挑战模式后置：本地角色死亡（Dead/Dying/LocallyDead 且未成功）后按阈值补发重试，避免卡死局；非挑战/非本地角色直接放行",
+      "semantic_source": "manual",
+      "degrade": "QuickAdjust.QuickSwitch 的自检项 Character.UpdateSuicidalState 报 miss → QuickAdjust.QuickSwitch 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "Character",
+      "member": "crouchingDown",
+      "binding": "Character.crouchingDown",
+      "feature": "sr.freeplay.self",
+      "semantic": "自身状态：蹲移",
+      "semantic_source": "registry",
+      "degrade": "sr.freeplay.self 的自检项 Character.crouchingDown 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "invincibleTimer",
+      "binding": "Character.invincibleTimer",
+      "feature": "sr.freeplay.self",
+      "semantic": "自身状态：无敌计时器",
+      "semantic_source": "registry",
+      "degrade": "sr.freeplay.self 的自检项 Character.invincibleTimer 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "Character",
+      "member": "invincibleTimer",
+      "binding": "Character.invincibleTimer",
+      "feature": "sr.freeplay.self",
+      "semantic": "自身状态：无敌计时器",
+      "semantic_source": "registry",
+      "degrade": "sr.freeplay.self 的自检项 Character.invincibleTimer 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "picked",
+      "binding": "Character.picked",
+      "feature": "sr.character",
+      "semantic": "角色/自动选择（复位卡住的已选标记）",
+      "semantic_source": "registry",
+      "degrade": "sr.character 的自检项 Character.picked 报 miss → sr.character 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Character",
+      "member": "setupDeath",
+      "binding": "Character.setupDeath",
+      "feature": "sr.freeplay.self",
+      "semantic": "死亡后处理（冷冻/归因）；cause 语义在此归一",
+      "semantic_source": "hand",
+      "degrade": "sr.freeplay.self 的自检项 Character.setupDeath 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "Character",
+      "member": "setupDeath",
+      "binding": "Character.setupDeath",
+      "feature": "sr.freeplay.self",
+      "semantic": "死亡后处理（冷冻/归因）；cause 语义在此归一",
+      "semantic_source": "hand",
+      "degrade": "sr.freeplay.self 的自检项 Character.setupDeath 报 miss → sr.freeplay.self 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "CharacterOpacityController",
+      "member": "Update",
+      "binding": "CharacterOpacityController.Update",
+      "feature": "sr.visualaid",
+      "semantic": "游戏的透明度控制器每帧用自己的 currentOpacity 刷新 sprite，这里再写一次防被盖掉。",
+      "semantic_source": "patch-comment",
+      "degrade": "sr.visualaid 的自检项 CharacterOpacityController.Update 报 miss → sr.visualaid 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ChatDisplay",
+      "member": "DisplayNewMessage",
+      "binding": "ChatDisplay.DisplayNewMessage",
+      "feature": "sr.chat",
+      "semantic": "Harmony 补丁不在页面 try/catch 内，异常会穿到游戏网络消息接收路径，故整段兜住。",
+      "semantic_source": "patch-comment",
+      "degrade": "sr.chat 的自检项 ChatDisplay.DisplayNewMessage 报 miss → sr.chat 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ChatDisplay",
+      "member": "Update",
+      "binding": "ChatDisplay.Update",
+      "feature": "Chat.Window",
+      "semantic": "总开关关闭时把改过的字号/尺寸/缩放/像素对齐/位置偏移一次性还原，之后不再介入。",
+      "semantic_source": "patch-comment",
+      "degrade": "Chat.Window 的自检项 ChatDisplay.Update 报 miss → Chat.Window 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ChatDisplay",
+      "member": "VisibilityTimer",
+      "binding": "ChatDisplay.VisibilityTimer",
+      "feature": "Chat.Window",
+      "semantic": "聊天窗口（可见计时器：保持显示但不自己写 alpha，淡入淡出交给游戏）",
+      "semantic_source": "registry",
+      "degrade": "Chat.Window 的自检项 ChatDisplay.VisibilityTimer 报 miss → Chat.Window 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "ChatDisplay",
+      "member": "VisibilityTimer",
+      "binding": "ChatDisplay.VisibilityTimer",
+      "feature": "Chat.Window",
+      "semantic": "聊天窗口（可见计时器：保持显示但不自己写 alpha，淡入淡出交给游戏）",
+      "semantic_source": "registry",
+      "degrade": "Chat.Window 的自检项 ChatDisplay.VisibilityTimer 报 miss → Chat.Window 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "Cursor",
+      "member": "boundary",
+      "binding": "Cursor.boundary",
+      "feature": "sr.levelboundsunlock",
+      "semantic": "解除关卡边界：放置光标边界快照",
+      "semantic_source": "registry",
+      "degrade": "sr.levelboundsunlock 的自检项 Cursor.boundary 报 miss → sr.levelboundsunlock 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Cursor",
+      "member": "checkCameraToggle",
+      "binding": "Cursor.checkCameraToggle",
+      "feature": "SR.Input",
+      "semantic": "开面板/地图时屏蔽镜头切换：滚轮或 LT+RT 会触发 checkCameraToggle 弹窗。",
+      "semantic_source": "patch-comment",
+      "degrade": "SR.Input 的自检项 Cursor.checkCameraToggle 报 miss → SR.Input 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "EmoteSystem",
+      "member": "ReceiveEvent",
+      "binding": "EmoteSystem.ReceiveEvent",
+      "feature": "SR.Window",
+      "semantic": "录键期间屏蔽表情系统：中/侧键会被 EmoteSystem 一并接收；独立嵌套类注册，游戏改名时不影响其它补丁。",
+      "semantic_source": "patch-comment",
+      "degrade": "SR.Window 的自检项 EmoteSystem.ReceiveEvent 报 miss → SR.Window 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch_implicit",
+      "type": "FreePlacementPatch",
+      "member": "FreePlacementPatch",
+      "binding": "FreePlacementPatch.FreePlacementPatch",
+      "feature": "sr.buildingtools",
+      "semantic": "动态补丁集：对 PiecePlacementCursor.SetPiece / FixedUpdate 与 PartyCursor.FixedUpdate 后置，GridOverride 开时改写落点为 0.01 格；逐个判空再 yield，任一取不到只跳过不拖垮整体",
+      "semantic_source": "manual",
+      "degrade": "sr.buildingtools 的自检项 FreePlacementPatch.FreePlacementPatch 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "GameControl",
+      "member": "Update",
+      "binding": "GameControl.Update",
+      "feature": "sr.destroyblocks",
+      "semantic": "相位推进调用点：只有走到这里才会进入建造阶段",
+      "semantic_source": "hand",
+      "degrade": "sr.destroyblocks 的自检项 GameControl.Update 报 miss → sr.destroyblocks 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "GameControl",
+      "member": "handleEvent",
+      "binding": "GameControl.handleEvent",
+      "feature": "HUD.State",
+      "semantic": "只重置补分保护、不置补分标志：否则外部工具发起的重载会再补一份导致翻倍。",
+      "semantic_source": "patch-comment",
+      "degrade": "HUD.State 的自检项 GameControl.handleEvent 报 miss → HUD.State 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "GameControl",
+      "member": "nextPhase",
+      "binding": "GameControl.nextPhase",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：结束放置阶段",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 GameControl.nextPhase 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "GameControl",
+      "member": "nextPhase",
+      "binding": "GameControl.nextPhase",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：结束放置阶段",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 GameControl.nextPhase 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "GamePlayer",
+      "member": "OnDeserialize",
+      "binding": "GamePlayer.OnDeserialize",
+      "feature": "QuickAdjust.Score",
+      "semantic": "房客端 SyncVar 反序列化直接写字段，不走 set_NetworkHandicap，须在此补刷。",
+      "semantic_source": "patch-comment",
+      "degrade": "QuickAdjust.Score 的自检项 GamePlayer.OnDeserialize 报 miss → QuickAdjust.Score 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "GamePlayer",
+      "member": "set_NetworkHandicap",
+      "binding": "GamePlayer.set_NetworkHandicap",
+      "feature": "QuickAdjust.Score",
+      "semantic": "房客端 SyncVar 反序列化直接写字段，不走 set_NetworkHandicap，须在此补刷。",
+      "semantic_source": "patch-comment",
+      "degrade": "QuickAdjust.Score 的自检项 GamePlayer.set_NetworkHandicap 报 miss → QuickAdjust.Score 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "GraphScoreBoard",
+      "member": "scorelineRelation",
+      "binding": "GraphScoreBoard.scorelineRelation",
+      "feature": "QuickAdjust.Score",
+      "semantic": "评分折扣（分数条位置）",
+      "semantic_source": "registry",
+      "degrade": "QuickAdjust.Score 的自检项 GraphScoreBoard.scorelineRelation 报 miss → QuickAdjust.Score 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "GraphScoreBoard",
+      "member": "scorelineRelation",
+      "binding": "GraphScoreBoard.scorelineRelation",
+      "feature": "sr.quickadjust",
+      "semantic": "评分折扣（分数条位置）",
+      "semantic_source": "registry",
+      "degrade": "sr.quickadjust 的自检项 GraphScoreBoard.scorelineRelation 报 miss → sr.quickadjust 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Graphpaper",
+      "member": "disableGrid",
+      "binding": "Graphpaper.disableGrid",
+      "feature": "sr.freeplay.grid",
+      "semantic": "网格开关的唯一切换点；UI 模型据此判定格子可见性",
+      "semantic_source": "hand",
+      "degrade": "sr.freeplay.grid 的自检项 Graphpaper.disableGrid 报 miss → sr.freeplay.grid 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "KeyboardInput",
+      "member": "Update",
+      "binding": "KeyboardInput.Update",
+      "feature": "SR.Input",
+      "semantic": "开面板/地图时跳过 KeyboardInput，否则滚轮会被转成旋转事件。",
+      "semantic_source": "patch-comment",
+      "degrade": "SR.Input 的自检项 KeyboardInput.Update 报 miss → SR.Input 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "LevelSelectController",
+      "member": "FadeOut",
+      "binding": "LevelSelectController.FadeOut",
+      "feature": "sr.online",
+      "semantic": "联机：强制返回主界面（放出加载遮罩）",
+      "semantic_source": "registry",
+      "degrade": "sr.online 的自检项 LevelSelectController.FadeOut 报 miss → sr.online 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "LoadingInterstitialSplash",
+      "member": "FadeOut",
+      "binding": "LoadingInterstitialSplash.FadeOut",
+      "feature": "Level.Snapshot",
+      "semantic": "分区：Reload（重载保分补分 / 折扣保留 / 加载完成收尾）",
+      "semantic_source": "patch-comment",
+      "degrade": "Level.Snapshot 的自检项 LoadingInterstitialSplash.FadeOut 报 miss → Level.Snapshot 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "LobbyManager",
+      "member": "DisconnectBrokenClients",
+      "binding": "LobbyManager.DisconnectBrokenClients",
+      "feature": "Level.Reload",
+      "semantic": "保分：重载前备份各玩家分块，重载后房主按类型逐个重放 PointAwarded；playerTotal 不恢复。",
+      "semantic_source": "patch-comment",
+      "degrade": "Level.Reload 的自检项 LobbyManager.DisconnectBrokenClients 报 miss → Level.Reload 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "LobbyManager",
+      "member": "ReloadScene",
+      "binding": "LobbyManager.ReloadScene",
+      "feature": "Level.Reload",
+      "semantic": "重载开始时把断连宽限延长 20 秒（前缀只写 _reloadGraceUntil）；宽限期内 DisconnectBrokenClients 前缀返回 false 跳过断连检查，保分快照依赖此窗口",
+      "semantic_source": "manual",
+      "degrade": "Level.Reload 的自检项 LobbyManager.ReloadScene 报 miss → Level.Reload 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "scene",
+      "type": "",
+      "member": "",
+      "binding": "MainMenu",
+      "feature": "Online.Watchdog",
+      "semantic": "主菜单场景名：联机看门狗以它判定已回大厅，据此收起房主解散提示；场景名匹配是看门狗的唯一判据",
+      "semantic_source": "manual",
+      "degrade": "Online.Watchdog 的自检项 MainMenu 报 miss → Online.Watchdog 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "Modifiers",
+      "member": "GetOnOffValueString",
+      "binding": "Modifiers.GetOnOffValueString",
+      "feature": "BuildingPresets.Mods",
+      "semantic": "布局预设：修改器布尔项文案",
+      "semantic_source": "registry",
+      "degrade": "BuildingPresets.Mods 的自检项 Modifiers.GetOnOffValueString 报 miss → BuildingPresets.Mods 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "Modifiers",
+      "member": "GetOnOffValueString",
+      "binding": "Modifiers.GetOnOffValueString",
+      "feature": "BuildingPresets.Mods",
+      "semantic": "布局预设：修改器布尔项文案",
+      "semantic_source": "registry",
+      "degrade": "BuildingPresets.Mods 的自检项 Modifiers.GetOnOffValueString 报 miss → BuildingPresets.Mods 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PartyBox",
+      "member": "pieces",
+      "binding": "PartyBox.pieces",
+      "feature": "sr.autopartyitem",
+      "semantic": "派对盒自动道具（候选列表）",
+      "semantic_source": "registry",
+      "degrade": "sr.autopartyitem 的自检项 PartyBox.pieces 报 miss → sr.autopartyitem 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "PartyBox",
+      "member": "pieces",
+      "binding": "PartyBox.pieces",
+      "feature": "sr.partybomb",
+      "semantic": "派对盒自动道具（候选列表）",
+      "semantic_source": "registry",
+      "degrade": "sr.partybomb 的自检项 PartyBox.pieces 报 miss → sr.partybomb 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PartyCursor",
+      "member": "FixedUpdate",
+      "binding": "PartyCursor.FixedUpdate",
+      "feature": "sr.buildingtools",
+      "semantic": "自由放置（派生光标）",
+      "semantic_source": "registry",
+      "degrade": "sr.buildingtools 的自检项 PartyCursor.FixedUpdate 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PartyPickCursor",
+      "member": "hoveredPick",
+      "binding": "PartyPickCursor.hoveredPick",
+      "feature": "sr.autopartyitem",
+      "semantic": "关卡 · 自动道具（AutoPartyItem）：派对盒开启后自动挑一个道具。（补丁点 PartyPickCursor.hoveredPick）",
+      "semantic_source": "file-header",
+      "degrade": "sr.autopartyitem 的自检项 PartyPickCursor.hoveredPick 报 miss → sr.autopartyitem 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PartyPickCursor",
+      "member": "tryPickPiece",
+      "binding": "PartyPickCursor.tryPickPiece",
+      "feature": "sr.autopartyitem",
+      "semantic": "关卡 · 自动道具（AutoPartyItem）：派对盒开启后自动挑一个道具。（补丁点 PartyPickCursor.tryPickPiece）",
+      "semantic_source": "file-header",
+      "degrade": "sr.autopartyitem 的自检项 PartyPickCursor.tryPickPiece 报 miss → sr.autopartyitem 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PiecePlacementCursor",
+      "member": "FixedUpdate",
+      "binding": "PiecePlacementCursor.FixedUpdate",
+      "feature": "sr.buildingtools",
+      "semantic": "自由放置（补丁目标）",
+      "semantic_source": "registry",
+      "degrade": "sr.buildingtools 的自检项 PiecePlacementCursor.FixedUpdate 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "PiecePlacementCursor",
+      "member": "FixedUpdate",
+      "binding": "PiecePlacementCursor.FixedUpdate",
+      "feature": "sr.buildingtools",
+      "semantic": "自由放置（补丁目标）",
+      "semantic_source": "registry",
+      "degrade": "sr.buildingtools 的自检项 PiecePlacementCursor.FixedUpdate 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PiecePlacementCursor",
+      "member": "ReceiveEvent",
+      "binding": "PiecePlacementCursor.ReceiveEvent",
+      "feature": "sr.buildingtools",
+      "semantic": "Harmony 会吞掉补丁异常，故统一兜住并经 Guard.Log（按调用点去重）留痕。",
+      "semantic_source": "patch-comment",
+      "degrade": "sr.buildingtools 的自检项 PiecePlacementCursor.ReceiveEvent 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PiecePlacementCursor",
+      "member": "SetPiece",
+      "binding": "PiecePlacementCursor.SetPiece",
+      "feature": "sr.buildingtools",
+      "semantic": "自由放置（改写放置结果）",
+      "semantic_source": "registry",
+      "degrade": "sr.buildingtools 的自检项 PiecePlacementCursor.SetPiece 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "PiecePlacementCursor",
+      "member": "SetPiece",
+      "binding": "PiecePlacementCursor.SetPiece",
+      "feature": "sr.buildingtools",
+      "semantic": "自由放置（改写放置结果）",
+      "semantic_source": "registry",
+      "degrade": "sr.buildingtools 的自检项 PiecePlacementCursor.SetPiece 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PiecePlacementCursor",
+      "member": "Update",
+      "binding": "PiecePlacementCursor.Update",
+      "feature": "SR.Input",
+      "semantic": "不跳过 GameControl.Update：它是相位与倒计时状态机，跳过会让回合开始/结算停住。",
+      "semantic_source": "patch-comment",
+      "degrade": "SR.Input 的自检项 PiecePlacementCursor.Update 报 miss → SR.Input 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "PiecePlacementCursor",
+      "member": "heldPositionOffset",
+      "binding": "PiecePlacementCursor.heldPositionOffset",
+      "feature": "sr.buildingtools",
+      "semantic": "自由放置（关闭网格吸附）",
+      "semantic_source": "registry",
+      "degrade": "sr.buildingtools 的自检项 PiecePlacementCursor.heldPositionOffset 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "PiecePlacementCursor",
+      "member": "heldPositionOffset",
+      "binding": "PiecePlacementCursor.heldPositionOffset",
+      "feature": "sr.buildingtools",
+      "semantic": "自由放置（关闭网格吸附）",
+      "semantic_source": "registry",
+      "degrade": "sr.buildingtools 的自检项 PiecePlacementCursor.heldPositionOffset 报 miss → sr.buildingtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "QuickSaver",
+      "member": "LoadSnapshotFromXmlDocument",
+      "binding": "QuickSaver.LoadSnapshotFromXmlDocument",
+      "feature": "Level.Snapshot",
+      "semantic": "快照加载后收尾（仅 SR 发起的快照）：补阶段事件、放置计数与着色、方块归属房主。",
+      "semantic_source": "patch-comment",
+      "degrade": "Level.Snapshot 的自检项 QuickSaver.LoadSnapshotFromXmlDocument 报 miss → Level.Snapshot 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "QuickSaver",
+      "member": "initialLevelPlaceables",
+      "binding": "QuickSaver.initialLevelPlaceables",
+      "feature": "Level.Snapshot",
+      "semantic": "快照加载后的初始方块集合（关卡自带件）",
+      "semantic_source": "registry",
+      "degrade": "Level.Snapshot 的自检项 QuickSaver.initialLevelPlaceables 报 miss → Level.Snapshot 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "QuickSaver",
+      "member": "initialLevelPlaceables",
+      "binding": "QuickSaver.initialLevelPlaceables",
+      "feature": "sr.level",
+      "semantic": "快照加载后的初始方块集合（关卡自带件）",
+      "semantic_source": "registry",
+      "degrade": "sr.level 的自检项 QuickSaver.initialLevelPlaceables 报 miss → sr.level 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "SceneManagerWrapper",
+      "member": "LoadScene",
+      "binding": "SceneManagerWrapper.LoadScene",
+      "feature": "sr.splashtools",
+      "semantic": "Prefix 返回 false = 抑制原版；Start true = 已接管，false = 未接管须放行。",
+      "semantic_source": "patch-comment",
+      "degrade": "sr.splashtools 的自检项 SceneManagerWrapper.LoadScene 报 miss → sr.splashtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "SceneManagerWrapper",
+      "member": "LoadSceneAsync",
+      "binding": "SceneManagerWrapper.LoadSceneAsync",
+      "feature": "sr.splashtools",
+      "semantic": "异步加载前缀：开启温柔加载且非 MainMenu 时抑制原版并由 SR 接管；MainMenu 必须让路（走 AbortGameInProgress 特例），异常一律放行返回 true",
+      "semantic_source": "manual",
+      "degrade": "sr.splashtools 的自检项 SceneManagerWrapper.LoadSceneAsync 报 miss → sr.splashtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ScoreKeeper",
+      "member": "ClearNewPointBlocks",
+      "binding": "ScoreKeeper.ClearNewPointBlocks",
+      "feature": "Level.Tool",
+      "semantic": "补分重放后跳过清除；正常结算只缓存外部加分分块，原生未 tally 的不缓存以免多计分。",
+      "semantic_source": "patch-comment",
+      "degrade": "Level.Tool 的自检项 ScoreKeeper.ClearNewPointBlocks 报 miss → Level.Tool 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ScoreKeeper",
+      "member": "Setup",
+      "binding": "ScoreKeeper.Setup",
+      "feature": "Level.Tool",
+      "semantic": "下次结算跳过清除；超时未消费的保分标志按普通开局处理，避免补回陈旧分块。",
+      "semantic_source": "patch-comment",
+      "degrade": "Level.Tool 的自检项 ScoreKeeper.Setup 报 miss → Level.Tool 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ScoreKeeper",
+      "member": "TallyPointBlockAllPlayers",
+      "binding": "ScoreKeeper.TallyPointBlockAllPlayers",
+      "feature": "Level.Tool",
+      "semantic": "tally 后清标志与外部加分标记，恢复正常清除。",
+      "semantic_source": "patch-comment",
+      "degrade": "Level.Tool 的自检项 ScoreKeeper.TallyPointBlockAllPlayers 报 miss → Level.Tool 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ScoreKeeper",
+      "member": "handleEvent",
+      "binding": "ScoreKeeper.handleEvent",
+      "feature": "Level.Tool",
+      "semantic": "标记外部加分分块：AlwaysAward=true 的加分来自外部模块或补分重放。",
+      "semantic_source": "patch-comment",
+      "degrade": "Level.Tool 的自检项 ScoreKeeper.handleEvent 报 miss → Level.Tool 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ScoreKeeper",
+      "member": "historyPointBlocks",
+      "binding": "ScoreKeeper.historyPointBlocks",
+      "feature": "Level.Tool",
+      "semantic": "重载保分（历史分块）",
+      "semantic_source": "registry",
+      "degrade": "Level.Tool 的自检项 ScoreKeeper.historyPointBlocks 报 miss → Level.Tool 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "ScoreKeeper",
+      "member": "historyPointBlocks",
+      "binding": "ScoreKeeper.historyPointBlocks",
+      "feature": "sr.level",
+      "semantic": "重载保分（历史分块）",
+      "semantic_source": "registry",
+      "degrade": "sr.level 的自检项 ScoreKeeper.historyPointBlocks 报 miss → sr.level 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "SteamMatchmaker",
+      "member": "JoinSteamLobby",
+      "binding": "SteamMatchmaker.JoinSteamLobby",
+      "feature": "sr.online",
+      "semantic": "联机：按 Steam 房间号加入",
+      "semantic_source": "registry",
+      "degrade": "sr.online 的自检项 SteamMatchmaker.JoinSteamLobby 报 miss → sr.online 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "UISplashScreen",
+      "member": "SkipBool",
+      "binding": "UISplashScreen.SkipBool",
+      "feature": "sr.splashtools",
+      "semantic": "关闭跳过加载动画需清此标志",
+      "semantic_source": "registry",
+      "degrade": "sr.splashtools 的自检项 UISplashScreen.SkipBool 报 miss → sr.splashtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "UISplashScreen",
+      "member": "SkipBool",
+      "binding": "UISplashScreen.SkipBool",
+      "feature": "sr.splashtools",
+      "semantic": "关闭跳过加载动画需清此标志",
+      "semantic_source": "registry",
+      "degrade": "sr.splashtools 的自检项 UISplashScreen.SkipBool 报 miss → sr.splashtools 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "UnityMatchmaker",
+      "member": "inPlatformLobbyNoRelay",
+      "binding": "UnityMatchmaker.inPlatformLobbyNoRelay",
+      "feature": "sr.online",
+      "semantic": "联机：判断是否在平台房间里",
+      "semantic_source": "registry",
+      "degrade": "sr.online 的自检项 UnityMatchmaker.inPlatformLobbyNoRelay 报 miss → sr.online 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "VersusControl",
+      "member": "IsSecondBox",
+      "binding": "VersusControl.IsSecondBox",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：第二次开箱",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.IsSecondBox 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "IsSecondBox",
+      "binding": "VersusControl.IsSecondBox",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：第二次开箱",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.IsSecondBox 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "VersusControl",
+      "member": "SetupPlacementCursors",
+      "binding": "VersusControl.SetupPlacementCursors",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：同步放置光标",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.SetupPlacementCursors 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "SetupPlacementCursors",
+      "binding": "VersusControl.SetupPlacementCursors",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：同步放置光标",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.SetupPlacementCursors 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "VersusControl",
+      "member": "ToPlaceMode",
+      "binding": "VersusControl.ToPlaceMode",
+      "feature": "sr.levelpartybox",
+      "semantic": "对战模式自增 roundNumber，是合法增量的另一处",
+      "semantic_source": "hand",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.ToPlaceMode 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "ToPlaceMode",
+      "binding": "VersusControl.ToPlaceMode",
+      "feature": "sr.levelpartybox",
+      "semantic": "对战模式自增 roundNumber，是合法增量的另一处",
+      "semantic_source": "hand",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.ToPlaceMode 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "countdownTimer",
+      "binding": "VersusControl.countdownTimer",
+      "feature": "sr.roundhud",
+      "semantic": "HUD（决胜倒计时）",
+      "semantic_source": "registry",
+      "degrade": "sr.roundhud 的自检项 VersusControl.countdownTimer 报 miss → sr.roundhud 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "VersusControl",
+      "member": "graphScoreBoardInstance",
+      "binding": "VersusControl.graphScoreBoardInstance",
+      "feature": "QuickAdjust.Score",
+      "semantic": "评分折扣（取计分板实例）",
+      "semantic_source": "registry",
+      "degrade": "QuickAdjust.Score 的自检项 VersusControl.graphScoreBoardInstance 报 miss → QuickAdjust.Score 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "graphScoreBoardInstance",
+      "binding": "VersusControl.graphScoreBoardInstance",
+      "feature": "sr.quickadjust",
+      "semantic": "评分折扣（取计分板实例）",
+      "semantic_source": "registry",
+      "degrade": "sr.quickadjust 的自检项 VersusControl.graphScoreBoardInstance 报 miss → sr.quickadjust 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "levelTimer",
+      "binding": "VersusControl.levelTimer",
+      "feature": "sr.roundhud",
+      "semantic": "HUD（对局已用时间）",
+      "semantic_source": "registry",
+      "degrade": "sr.roundhud 的自检项 VersusControl.levelTimer 报 miss → sr.roundhud 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "placementTimer",
+      "binding": "VersusControl.placementTimer",
+      "feature": "sr.roundhud",
+      "semantic": "HUD（建造阶段剩余时间）",
+      "semantic_source": "registry",
+      "degrade": "sr.roundhud 的自检项 VersusControl.placementTimer 报 miss → sr.roundhud 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "VersusControl",
+      "member": "placementTimer",
+      "binding": "VersusControl.placementTimer",
+      "feature": "sr.levelpartybox",
+      "semantic": "HUD（建造阶段剩余时间）",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.placementTimer 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "VersusControl",
+      "member": "showPartyBox",
+      "binding": "VersusControl.showPartyBox",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：完整流程",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.showPartyBox 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "showPartyBox",
+      "binding": "VersusControl.showPartyBox",
+      "feature": "sr.levelpartybox",
+      "semantic": "关卡派对盒：完整流程",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.showPartyBox 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "VersusControl",
+      "member": "showingPlacementWarning",
+      "binding": "VersusControl.showingPlacementWarning",
+      "feature": "sr.levelpartybox",
+      "semantic": "派对盒：建造阶段警告判定",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.showingPlacementWarning 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "VersusControl",
+      "member": "showingPlacementWarning",
+      "binding": "VersusControl.showingPlacementWarning",
+      "feature": "sr.levelpartybox",
+      "semantic": "派对盒：建造阶段警告判定",
+      "semantic_source": "registry",
+      "degrade": "sr.levelpartybox 的自检项 VersusControl.showingPlacementWarning 报 miss → sr.levelpartybox 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "patch",
+      "type": "ZoomCamera",
+      "member": "Update",
+      "binding": "ZoomCamera.Update",
+      "feature": "FreePlay.Map",
+      "semantic": "游戏在 ZoomCamera.Update 里改相机；后置补丁在其后再摆一次，覆盖才稳定。",
+      "semantic_source": "patch-comment",
+      "degrade": "FreePlay.Map 的自检项 ZoomCamera.Update 报 miss → FreePlay.Map 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    },
+    {
+      "kind": "reflection",
+      "type": "ZoomCamera",
+      "member": "frame",
+      "binding": "ZoomCamera.frame",
+      "feature": "sr.levelboundsunlock",
+      "semantic": "解除关卡边界：相机取景框",
+      "semantic_source": "registry",
+      "degrade": "sr.levelboundsunlock 的自检项 ZoomCamera.frame 报 miss → sr.levelboundsunlock 停用、入口隐藏/灰显；玩家侧不出现半残行为，不静默带着错误绑定继续跑。"
+    }
+  ]
+}

@@ -5,6 +5,7 @@
     "schema",
     "verdict",
     "game",
+    "build",
     "contract",
     "patches_ok",
     "patches_total",

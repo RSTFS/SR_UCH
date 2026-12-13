@@ -1,0 +1,135 @@
+{
+  "schema": "sr.release.evidence_plan/1",
+  "gate": "AUDIT-002",
+  "note": "R1–R8 是发布就绪的唯一运行时证据来源；PASS 必须绑定日志、截图、检查项与当前发布哈希。",
+  "cases": [
+    {
+      "id": "R1",
+      "feature": "sr.freecam",
+      "name": "FreeCam",
+      "steps": [
+        "开启 FreeCam，进入一局，记录默认 FOV。",
+        "关闭 FreeCam，再进一局，观察 FOV 是否回到默认。",
+        "重新开启 FreeCam，切换相机后写入 FOV，再关闭。"
+      ],
+      "expect": [
+        "关闭后 FOV 回到游戏默认值，不残留上一次快照。",
+        "换相机后写入前重新抓取当前相机快照。",
+        "日志无异常，不出现空引用或 FOV 永久锁死。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    },
+    {
+      "id": "R2",
+      "feature": "sr.levelboundsunlock",
+      "name": "LevelBoundsUnlock",
+      "steps": [
+        "开启 LevelBoundsUnlock，把相机移到关卡边界外。",
+        "关闭功能，观察相机是否交回 FixCameraToBoundaries。",
+        "再次开启，确认仍可越界。"
+      ],
+      "expect": [
+        "关闭后 isCameraConfigured 被清空，FixCameraToBoundaries 重新接管。",
+        "相机自动回到边界内，不出现永久自由相机。",
+        "再次开启仍能越界，不出现状态粘死。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    },
+    {
+      "id": "R3",
+      "feature": "sr.levelpartybox",
+      "name": "LevelPartyBox",
+      "steps": [
+        "房主开启派对盒，执行刷新与关闭。",
+        "客机按刷新/关闭快捷键，观察 BoxBusyUntil 与自动道具。",
+        "确认第二客户端身份后重复客机路径。"
+      ],
+      "expect": [
+        "只有房主操作才写 BoxBusyUntil。",
+        "客机不因本地按键抑制自动道具。",
+        "房主刷新/关闭实际生效，客机不产生本地假动作。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    },
+    {
+      "id": "R4",
+      "feature": "sr.autopartyitem",
+      "name": "AutoPartyItem",
+      "steps": [
+        "开启 AutoPartyItem，进入派对模式。",
+        "连续开多个箱，观察是否一次只挑一件。",
+        "悬停道具并等待 Tick，确认没有已删除的悬停挑选链路。"
+      ],
+      "expect": [
+        "一次开箱只产生一次拾取。",
+        "不重复拾取、不抢队友道具。",
+        "日志无 TickHoverPick/StartPickCoroutine 相关异常。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    },
+    {
+      "id": "R5",
+      "feature": "sr.chaos",
+      "name": "Chaos",
+      "steps": [
+        "开启混乱牌组，累计若干修改器。",
+        "关闭混乱牌组，观察所有人的修改器是否清零。",
+        "重新开启并再次关闭，确认从零开始累计。"
+      ],
+      "expect": [
+        "关闭后本局累计清零，无快照回滚。",
+        "重开后从零累计。",
+        "不影响非混乱牌组的修改器。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    },
+    {
+      "id": "R6",
+      "feature": "sr.destroyblocks",
+      "name": "DestroyBlocks",
+      "steps": [
+        "房主开启 DestroyBlocks，删除一个方块。",
+        "客机尝试删除方块，确认默认被拒。",
+        "客机配置显式 AllowClientsOn 后再试。"
+      ],
+      "expect": [
+        "房主可删。",
+        "客机默认不可删，权限判定在写入前。",
+        "显式 AllowClientsOn 后客机可删，日志无越权删除。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    },
+    {
+      "id": "R7",
+      "feature": "sr.online",
+      "name": "Online",
+      "steps": [
+        "联机进局，观察握手与加入超时。",
+        "分别验证 deadline=0、1.5 秒、4 秒、8 秒路径。",
+        "断线后观察硬切 2 秒与重连提示。"
+      ],
+      "expect": [
+        "deadline=0 不触发超时。",
+        "1.5 < 4 < 8 三级单调，硬切 2 秒。",
+        "不卡死、不重复加入、不把超时误判为成功。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    },
+    {
+      "id": "R8",
+      "feature": "sr.partyglow",
+      "name": "品质光芒",
+      "steps": [
+        "开启品质光芒，进入派对盒场景。",
+        "制造空盒，观察权重缓存清理。",
+        "关闭功能并退出游戏，再重进观察缓存是否复用错档。"
+      ],
+      "expect": [
+        "空盒清空缓存。",
+        "关闭功能与关机都清空缓存。",
+        "权重按 placeablePrefab 实例键，不按方块实例 ID 串档。"
+      ],
+      "artifacts": ["log", "screenshot"]
+    }
+  ]
+}

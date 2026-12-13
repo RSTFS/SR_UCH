@@ -1,0 +1,982 @@
+{
+  "cell_count": 120,
+  "cells": [
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Building Presets/save",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Building Presets/save",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Building Presets/save",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Building Presets/save",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Building Presets/list",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Building Presets/list",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Building Presets/list",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingPresets.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Building Presets/list",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Character/auto",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Character/auto",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Character/auto",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Character/auto",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Character/outfit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Character/outfit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Character/outfit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/CharacterAuto.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Character/outfit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Window.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Chat/ChatWindow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Window.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Chat/ChatWindow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Window.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Chat/ChatWindow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Window.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Chat/ChatWindow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Log.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Chat/ChatLog",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Log.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Chat/ChatLog",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Log.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Chat/ChatLog",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chat.Log.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Chat/ChatLog",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/DestroyBlocks.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Destroy Blocks/Normal",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/DestroyBlocks.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Destroy Blocks/Normal",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/DestroyBlocks.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Destroy Blocks/Normal",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/DestroyBlocks.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Destroy Blocks/Normal",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Experiments/p3",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Experiments/p3",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Experiments/p3",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Experiments/p3",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Experiments/p1",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Experiments/p1",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Experiments/p1",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Experiments/p1",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Experiments/p2",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Experiments/p2",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Experiments/p2",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Experiments/p2",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "HUD/hud",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "HUD/hud",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "HUD/hud",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "HUD/hud",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "HUD/content",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "HUD/content",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "HUD/content",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/HUD.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "HUD/content",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Home/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Home/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Home/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Home/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Level/partybox",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Level/partybox",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Level/partybox",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Level/partybox",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Level/tools",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Level/tools",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Level/tools",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Level.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Level/tools",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Online.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Online/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Online.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Online/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Online.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Online/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Online.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Online/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PlayerTracker.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "Player Tracker/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PlayerTracker.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "Player Tracker/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PlayerTracker.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "Player Tracker/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PlayerTracker.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "Player Tracker/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Quick Adjust/qa",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Quick Adjust/qa",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Quick Adjust/qa",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Quick Adjust/qa",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Quick Adjust/challenge",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Quick Adjust/challenge",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Quick Adjust/challenge",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/QuickAdjust.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Quick Adjust/challenge",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "Self-check/Audit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "Self-check/Audit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "Self-check/Audit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "SR_UCH/SR.Core.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "Self-check/Audit",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingTools.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "build/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingTools.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "build/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingTools.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "build/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/BuildingTools.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "build/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PartyGlow.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "品质光芒/Glow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PartyGlow.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "品质光芒/Glow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PartyGlow.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "品质光芒/Glow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/PartyGlow.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "品质光芒/Glow",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "混乱牌组/Deck",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "混乱牌组/Deck",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "混乱牌组/Deck",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "混乱牌组/Deck",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "混乱牌组/Pool",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "混乱牌组/Pool",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "混乱牌组/Pool",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/Chaos.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "混乱牌组/Pool",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "自由模式/main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "自由模式/main",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "自由模式/main",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "自由模式/main",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "自由模式/map",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "自由模式/map",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "自由模式/map",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "自由模式/map",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Freeplay",
+      "page": "自由模式/spawn",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Party",
+      "page": "自由模式/spawn",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Creative",
+      "page": "自由模式/spawn",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/FreePlay.cs",
+      "hint": true,
+      "mode": "Challenge",
+      "page": "自由模式/spawn",
+      "state": "disabled",
+      "why": "模式限制，操作时有节流提示"
+    },
+    {
+      "file": "Features/VisualAid.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "视觉辅助/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/VisualAid.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "视觉辅助/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/VisualAid.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "视觉辅助/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/VisualAid.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "视觉辅助/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/NotifyHub.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "通知中心/HubOptions",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/NotifyHub.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "通知中心/HubOptions",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/NotifyHub.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "通知中心/HubOptions",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/NotifyHub.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "通知中心/HubOptions",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/ConfigSnap.cs",
+      "hint": false,
+      "mode": "Freeplay",
+      "page": "配置快照/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/ConfigSnap.cs",
+      "hint": false,
+      "mode": "Party",
+      "page": "配置快照/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/ConfigSnap.cs",
+      "hint": false,
+      "mode": "Creative",
+      "page": "配置快照/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    },
+    {
+      "file": "Features/ConfigSnap.cs",
+      "hint": false,
+      "mode": "Challenge",
+      "page": "配置快照/Main",
+      "state": "available",
+      "why": "功能在本模式生效"
+    }
+  ],
+  "counts": {
+    "available": 97,
+    "disabled": 23,
+    "hinted": 23,
+    "silent": 0
+  },
+  "modes": [
+    "Freeplay",
+    "Party",
+    "Creative",
+    "Challenge"
+  ],
+  "note": "30 页 × 4 模式；available=功能生效，disabled=模式限制",
+  "page_count": 30,
+  "schema": "sr.ui.modes/1",
+  "silent": [],
+  "source": "build/specs/ui.pages.json"
+}

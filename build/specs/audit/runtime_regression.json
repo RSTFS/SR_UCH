@@ -1,0 +1,16 @@
+{
+  "schema": "sr.audit.runtime/1",
+  "captured_at": "2026-11-24T22:20:00+08:00",
+  "updated_at": "2026-11-25T22:33:58+08:00",
+  "blocked_reason": "R1–R8 均未完成实机取证：主桌面控制授权失败（switch_desktop 超时，后续调用被 Escape 取消），且 DestroyBlocks / Online / 品质光芒原先无对应用例。证据包已建立，未执行项保持 BLOCKED。",
+  "cases": [
+    {"id": "R1", "name": "自由相机 FOV：菜单开→进局→关→再进局", "test": "R1 FreeCam", "result": "BLOCKED", "evidence": "未执行：桌面控制不可用"},
+    {"id": "R2", "name": "关卡边界：开→关→相机交回", "test": "R2", "result": "BLOCKED", "evidence": "未执行：桌面控制不可用"},
+    {"id": "R3", "name": "派对盒：房主/客机刷新与关闭", "test": "R3 PartyBox", "result": "BLOCKED", "evidence": "未执行：桌面控制不可用；且未确认第二客户端"},
+    {"id": "R4", "name": "自动道具：开箱只挑一件", "test": "R4 AutoPartyItem", "result": "BLOCKED", "evidence": "未执行：桌面控制不可用"},
+    {"id": "R5", "name": "混乱牌组：关闭清零", "test": "R5 Chaos", "result": "BLOCKED", "evidence": "未执行：桌面控制不可用"},
+    {"id": "R6", "name": "删除方块：房主可删 / 客机默认不可 / 显式允许", "test": "R6 DestroyBlocks", "result": "BLOCKED", "evidence": "未执行：尚无实机取证"},
+    {"id": "R7", "name": "联机超时：deadline 0 / 1.5 / 4 / 8 与硬切 2 秒", "test": "R7 Online", "result": "BLOCKED", "evidence": "未执行：尚无实机取证"},
+    {"id": "R8", "name": "品质光芒：空盒/关闭/关机清缓存", "test": "R8 PartyGlow", "result": "BLOCKED", "evidence": "未执行：尚无实机取证"}
+  ]
+}

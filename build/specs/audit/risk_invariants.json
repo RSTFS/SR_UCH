@@ -1,0 +1,40 @@
+{
+  "schema": "sr.audit.risk/1",
+  "rows": [
+    {
+      "id": "freecam-fov",
+      "feature": "FreeCam",
+      "source": "Features/Experiments.Misc.cs",
+      "assertion": "换相机或快照被清空后，写入前必须重抓；还原后清绑定。",
+      "test": "Fov 换相机重抓"
+    },
+    {
+      "id": "levelbounds-camera",
+      "feature": "LevelBoundsUnlock",
+      "source": "Features/Experiments.LevelBounds.cs",
+      "assertion": "Restore 必须清 isCameraConfigured 并重新启用 FixCameraToBoundaries。",
+      "test": "R2"
+    },
+    {
+      "id": "partybox-host",
+      "feature": "LevelPartyBox",
+      "source": "Features/Level.PartyBox.cs",
+      "assertion": "只有房主 + 盒子 + 控制器同时成立，才允许写 BoxBusyUntil。",
+      "test": "PartyBox 客机不置忙"
+    },
+    {
+      "id": "destroyblocks-perm",
+      "feature": "DestroyBlocks",
+      "source": "Features/DestroyBlocks.cs",
+      "assertion": "删除权限 = 房主/本地控制，或外部显式 AllowClientsOn。",
+      "test": "Destroy 客机默认不可"
+    },
+    {
+      "id": "online-join-timeout",
+      "feature": "Online",
+      "source": "Features/Online.Watchdog.cs",
+      "assertion": "deadline=0 不触发；1.5 < 4 < 8 三级单调；硬切 2 秒。",
+      "test": "Deadline 三级单调"
+    }
+  ]
+}

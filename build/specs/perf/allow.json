@@ -1,0 +1,16 @@
+{
+  "schema": "sr.perf.allow/1",
+  "note": "PERF-003 的例外清单：只允许明确写明理由的分配；每条都必须说明为什么不能预先复用",
+  "allow": [
+    {
+      "file": "Features/Experiments.Misc.cs",
+      "name": "自由相机-移动速度",
+      "reason": "ToString(\"0.0\") 只在倍数变化时执行（_followLastMul 判等），且钩子自身 0.5s 限流，不在每帧路径"
+    },
+    {
+      "file": "Features/PartyGlow.cs",
+      "name": "品质光芒-扫描",
+      "reason": "_wCache 仅在道具数超过现有容量时扩容（按需增长），稳态复用；扫描间隔 ScanInterval 秒，不是每帧"
+    }
+  ]
+}

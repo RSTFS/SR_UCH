@@ -1,0 +1,708 @@
+{
+  "expected": 29,
+  "feature_count": 29,
+  "missing": [],
+  "pending": 0,
+  "rows": [
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/BuildingPresets.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "BuildingPresets",
+      "id": "sr.buildingpresets",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "BuildingPresets",
+      "note": "导入/导出共用同一解析入口；场景切换使缓存失效；Tick 仅锁自愈；无网络副作用",
+      "pages": 2,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 2
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/BuildingTools.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "BuildingTools",
+      "id": "sr.buildingtools",
+      "keys": 2,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "BuildingTools",
+      "note": "补丁仅建造阶段 ReceiveEvent；两个热键先判 GateMaster+Enabled；关闭不残留",
+      "pages": 1,
+      "patches": 2,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/BuildingTools.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "BuildingTools",
+      "id": "sr.buildunlimiter",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "BuildUnlimiter",
+      "note": "只改 PieceLimit 上限；DismissHook/SceneHook 双路还原；无网络写入",
+      "pages": 0,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Chaos.cs",
+      "fix": null,
+      "flags": [],
+      "gate_calls": 1,
+      "group": "Chaos",
+      "id": "sr.chaos",
+      "keys": 1,
+      "modes": [
+        "Party",
+        "Creative"
+      ],
+      "name": "Chaos",
+      "note": "仅权威端抽牌并广播；关闭广播 ClearAll；真回合计数；配置每次启动回默认（设计如此）",
+      "pages": 2,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/CharacterAuto.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "CharacterAuto",
+      "id": "sr.character",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "Character",
+      "note": "每房间只挑一次；已有角色不动；仅本地请求；场景复位；失败有日志",
+      "pages": 2,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Chat.Log.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Chat",
+      "id": "sr.chat",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "Chat",
+      "note": "过滤/历史上限均本地；发送前判 GateMaster；关闭清队列",
+      "pages": 1,
+      "patches": 1,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/ConfigSnap.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "ConfigSnap",
+      "id": "sr.configsnap",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "配置快照",
+      "note": "只复制配置文本；默认不自动写盘；仅清理本功能前缀的旧快照；无网络/无玩法副作用",
+      "pages": 1,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/DestroyBlocks.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 2,
+      "group": "DestroyBlocks",
+      "id": "sr.destroyblocks",
+      "keys": 2,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative"
+      ],
+      "name": "DestroyBlocks",
+      "note": "房主权限+房客提示；每帧入口先判 GateMaster/Enabled/FeatureAllowed；场景清候选并注销监听",
+      "pages": 1,
+      "patches": 1,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Experiments.Bounds.cs",
+      "fix": null,
+      "flags": [],
+      "gate_calls": 0,
+      "group": "Experiments",
+      "id": "sr.experiments",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "Experiments",
+      "note": "仅页面容器：无状态、无补丁、无网络副作用",
+      "pages": 0,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "已修复",
+      "file": "Features/Experiments.LevelBounds.cs",
+      "fix": "levelbounds-camera",
+      "flags": [
+        "全场景查找",
+        "主机判定未见",
+        "含原值还原字段"
+      ],
+      "gate_calls": 0,
+      "group": "Experiments",
+      "id": "sr.levelboundsunlock",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "LevelBoundsUnlock",
+      "note": "关闭时相机控制器只还原 enabled 会让相机无人接管；改为清 isCameraConfigured 并重新启用",
+      "pages": 0,
+      "patches": 0,
+      "status": "已修复",
+      "ticks": 1
+    },
+    {
+      "conclusion": "已修复",
+      "file": "Features/Experiments.Misc.cs",
+      "fix": "freecam-fov",
+      "flags": [
+        "Camera.main",
+        "全场景查找",
+        "主机判定未见",
+        "含原值还原字段"
+      ],
+      "gate_calls": 2,
+      "group": "Experiments",
+      "id": "sr.freecam",
+      "keys": 1,
+      "modes": [
+        "Freeplay"
+      ],
+      "name": "FreeCam",
+      "note": "菜单里开启→进局后关闭会丢原 FOV；快照绑定相机、写入前重抓、还原后清绑定",
+      "pages": 3,
+      "patches": 0,
+      "status": "已修复",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Experiments.RemoveUi3.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Experiments",
+      "id": "sr.removeui3",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "RemoveUI3",
+      "note": "只动本地 UI 对象；Dismiss/Reset 双路还原；门控逐帧读",
+      "pages": 0,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Experiments.Scene.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Experiments",
+      "id": "sr.splashtools",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "SplashTools",
+      "note": "SkipBool 可逆；隐藏画面保留状态机；跳场景补丁不阻断原流程",
+      "pages": 0,
+      "patches": 2,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Experiments.Scene.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Experiments",
+      "id": "sr.lobbytools",
+      "keys": 1,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "LobbyTools",
+      "note": "仅房主/离线有效；树屋判定；不可用时给提示",
+      "pages": 0,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/FreePlay.Grid.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 1,
+      "group": "FreePlay",
+      "id": "sr.freeplay.grid",
+      "keys": 0,
+      "modes": [
+        "Freeplay"
+      ],
+      "name": "FreePlayGrid",
+      "note": "补丁只在常显+GateMaster+FeatureAllowed 时生效；关闭走原逻辑",
+      "pages": 0,
+      "patches": 1,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/FreePlay.Self.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 2,
+      "group": "FreePlay",
+      "id": "sr.freeplay.self",
+      "keys": 4,
+      "modes": [
+        "Freeplay"
+      ],
+      "name": "SelfState",
+      "note": "四开关均有关键+场景复位；模式门控统一；关闭恢复碰撞/重力",
+      "pages": 0,
+      "patches": 3,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/FreePlay.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "FreePlay",
+      "id": "sr.freeplay",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "FreePlay",
+      "note": "仅三页容器：无状态、无补丁、无网络副作用",
+      "pages": 3,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/HUD.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "HUD",
+      "id": "sr.roundhud",
+      "keys": 1,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "HUD",
+      "note": "只读游戏状态；关闭淡出；换 GameControl 重置；挑战/派对分支独立",
+      "pages": 2,
+      "patches": 1,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "已修复",
+      "file": "Features/Level.AutoPartyItem.cs",
+      "fix": "autopartyitem-deadcode",
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Level",
+      "id": "sr.autopartyitem",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "AutoPartyItem",
+      "note": "删除未接入的悬停挑选死代码；挑选仍走 NetworkpickedPiece+PiecePicked 同一条链路",
+      "pages": 0,
+      "patches": 0,
+      "status": "已修复",
+      "ticks": 1
+    },
+    {
+      "conclusion": "已登记",
+      "file": "Features/Level.PartyBomb.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Level",
+      "id": "sr.partybomb",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "PartyBomb",
+      "note": "P2：全员炸弹集合按“本局累计”语义保留，跨回合不清；换场景/关模组会清，行为未改",
+      "pages": 0,
+      "patches": 1,
+      "status": "已登记",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Level.PartyBomb.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Level",
+      "id": "sr.dropheldpiece",
+      "keys": 1,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "DropHeldPiece",
+      "note": "仅房主；原生 Command 上行；无方块/光标缺失均有提示",
+      "pages": 0,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "已修复",
+      "file": "Features/Level.PartyBox.cs",
+      "fix": "levelpartybox-busy",
+      "flags": [
+        "全场景查找",
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Level",
+      "id": "sr.levelpartybox",
+      "keys": 2,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "LevelPartyBox",
+      "note": "客机按刷新/关闭不再本地抑制自动道具；房主确认后才进入忙碌窗口",
+      "pages": 0,
+      "patches": 0,
+      "status": "已修复",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Level.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "Level",
+      "id": "sr.level",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "Level",
+      "note": "仅两页容器+重载锁自愈；无独立持久状态",
+      "pages": 2,
+      "patches": 1,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/NotifyHub.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "NotifyHub",
+      "id": "sr.notifyhub",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "通知中心",
+      "note": "关闭清队列；上限 16；3 秒合并；悬停冻结；自建对象关机销毁",
+      "pages": 1,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/Online.cs",
+      "fix": null,
+      "flags": [
+        "全场景查找"
+      ],
+      "gate_calls": 0,
+      "group": "Online",
+      "id": "sr.online",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "Online",
+      "note": "看门狗/自动进主菜单有超时；场景复位；仅本地 UI；失败可见",
+      "pages": 1,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 2
+    },
+    {
+      "conclusion": "已修复",
+      "file": "Features/PartyGlow.cs",
+      "fix": "partyglow-cache",
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "PartyGlow",
+      "id": "sr.partyglow",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "品质光芒",
+      "note": "权重缓存改按预制体 ID；空盒/关闭/关机清空，避免实例 ID 复用错档",
+      "pages": 1,
+      "patches": 0,
+      "status": "已修复",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/PlayerTracker.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "PlayerTracker",
+      "id": "sr.playertracker",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "PlayerTracker",
+      "note": "纯本地采样/绘制；关闭清轨迹；场景与关机注销",
+      "pages": 1,
+      "patches": 0,
+      "status": "通过（静态）",
+      "ticks": 0
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/QuickAdjust.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "QuickAdjust",
+      "id": "sr.quickadjust",
+      "keys": 0,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "QuickAdjust",
+      "note": "房主判定；原值快照可还原；场景复位；保持逻辑有节流",
+      "pages": 2,
+      "patches": 1,
+      "status": "通过（静态）",
+      "ticks": 1
+    },
+    {
+      "conclusion": "通过（静态）",
+      "file": "Features/VisualAid.cs",
+      "fix": null,
+      "flags": [
+        "主机判定未见"
+      ],
+      "gate_calls": 0,
+      "group": "VisualAid",
+      "id": "sr.visualaid",
+      "keys": 1,
+      "modes": [
+        "Freeplay",
+        "Party",
+        "Creative",
+        "Challenge"
+      ],
+      "name": "视觉辅助",
+      "note": "纯本地 alpha；CamHog 冲突让位；场景/关机还原；距离与死亡门控",
+      "pages": 1,
+      "patches": 2,
+      "status": "通过（静态）",
+      "ticks": 0
+    }
+  ],
+  "schema": "sr.audit.features/1",
+  "status_counts": {
+    "已修复": 5,
+    "已登记": 1,
+    "通过（静态）": 23
+  }
+}

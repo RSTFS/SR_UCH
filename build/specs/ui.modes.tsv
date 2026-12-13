@@ -1,0 +1,121 @@
+page	mode	state	hint	why
+Building Presets/save	Freeplay	available	0	功能在本模式生效
+Building Presets/save	Party	available	0	功能在本模式生效
+Building Presets/save	Creative	available	0	功能在本模式生效
+Building Presets/save	Challenge	available	0	功能在本模式生效
+Building Presets/list	Freeplay	available	0	功能在本模式生效
+Building Presets/list	Party	available	0	功能在本模式生效
+Building Presets/list	Creative	available	0	功能在本模式生效
+Building Presets/list	Challenge	available	0	功能在本模式生效
+Character/auto	Freeplay	available	0	功能在本模式生效
+Character/auto	Party	available	0	功能在本模式生效
+Character/auto	Creative	available	0	功能在本模式生效
+Character/auto	Challenge	available	0	功能在本模式生效
+Character/outfit	Freeplay	available	0	功能在本模式生效
+Character/outfit	Party	available	0	功能在本模式生效
+Character/outfit	Creative	available	0	功能在本模式生效
+Character/outfit	Challenge	available	0	功能在本模式生效
+Chat/ChatWindow	Freeplay	available	0	功能在本模式生效
+Chat/ChatWindow	Party	available	0	功能在本模式生效
+Chat/ChatWindow	Creative	available	0	功能在本模式生效
+Chat/ChatWindow	Challenge	available	0	功能在本模式生效
+Chat/ChatLog	Freeplay	available	0	功能在本模式生效
+Chat/ChatLog	Party	available	0	功能在本模式生效
+Chat/ChatLog	Creative	available	0	功能在本模式生效
+Chat/ChatLog	Challenge	available	0	功能在本模式生效
+Destroy Blocks/Normal	Freeplay	available	1	功能在本模式生效
+Destroy Blocks/Normal	Party	available	1	功能在本模式生效
+Destroy Blocks/Normal	Creative	available	1	功能在本模式生效
+Destroy Blocks/Normal	Challenge	disabled	1	模式限制，操作时有节流提示
+Experiments/p3	Freeplay	available	1	功能在本模式生效
+Experiments/p3	Party	disabled	1	模式限制，操作时有节流提示
+Experiments/p3	Creative	disabled	1	模式限制，操作时有节流提示
+Experiments/p3	Challenge	disabled	1	模式限制，操作时有节流提示
+Experiments/p1	Freeplay	available	1	功能在本模式生效
+Experiments/p1	Party	disabled	1	模式限制，操作时有节流提示
+Experiments/p1	Creative	disabled	1	模式限制，操作时有节流提示
+Experiments/p1	Challenge	disabled	1	模式限制，操作时有节流提示
+Experiments/p2	Freeplay	available	1	功能在本模式生效
+Experiments/p2	Party	disabled	1	模式限制，操作时有节流提示
+Experiments/p2	Creative	disabled	1	模式限制，操作时有节流提示
+Experiments/p2	Challenge	disabled	1	模式限制，操作时有节流提示
+HUD/hud	Freeplay	available	0	功能在本模式生效
+HUD/hud	Party	available	0	功能在本模式生效
+HUD/hud	Creative	available	0	功能在本模式生效
+HUD/hud	Challenge	available	0	功能在本模式生效
+HUD/content	Freeplay	available	0	功能在本模式生效
+HUD/content	Party	available	0	功能在本模式生效
+HUD/content	Creative	available	0	功能在本模式生效
+HUD/content	Challenge	available	0	功能在本模式生效
+Home/main	Freeplay	available	1	功能在本模式生效
+Home/main	Party	available	1	功能在本模式生效
+Home/main	Creative	available	1	功能在本模式生效
+Home/main	Challenge	available	1	功能在本模式生效
+Level/partybox	Freeplay	available	0	功能在本模式生效
+Level/partybox	Party	available	0	功能在本模式生效
+Level/partybox	Creative	available	0	功能在本模式生效
+Level/partybox	Challenge	available	0	功能在本模式生效
+Level/tools	Freeplay	available	0	功能在本模式生效
+Level/tools	Party	available	0	功能在本模式生效
+Level/tools	Creative	available	0	功能在本模式生效
+Level/tools	Challenge	available	0	功能在本模式生效
+Online/main	Freeplay	available	0	功能在本模式生效
+Online/main	Party	available	0	功能在本模式生效
+Online/main	Creative	available	0	功能在本模式生效
+Online/main	Challenge	available	0	功能在本模式生效
+Player Tracker/main	Freeplay	available	0	功能在本模式生效
+Player Tracker/main	Party	available	0	功能在本模式生效
+Player Tracker/main	Creative	available	0	功能在本模式生效
+Player Tracker/main	Challenge	available	0	功能在本模式生效
+Quick Adjust/qa	Freeplay	available	1	功能在本模式生效
+Quick Adjust/qa	Party	available	1	功能在本模式生效
+Quick Adjust/qa	Creative	available	1	功能在本模式生效
+Quick Adjust/qa	Challenge	available	1	功能在本模式生效
+Quick Adjust/challenge	Freeplay	available	1	功能在本模式生效
+Quick Adjust/challenge	Party	available	1	功能在本模式生效
+Quick Adjust/challenge	Creative	available	1	功能在本模式生效
+Quick Adjust/challenge	Challenge	available	1	功能在本模式生效
+Self-check/Audit	Freeplay	available	1	功能在本模式生效
+Self-check/Audit	Party	available	1	功能在本模式生效
+Self-check/Audit	Creative	available	1	功能在本模式生效
+Self-check/Audit	Challenge	available	1	功能在本模式生效
+build/main	Freeplay	available	0	功能在本模式生效
+build/main	Party	available	0	功能在本模式生效
+build/main	Creative	available	0	功能在本模式生效
+build/main	Challenge	available	0	功能在本模式生效
+品质光芒/Glow	Freeplay	available	0	功能在本模式生效
+品质光芒/Glow	Party	available	0	功能在本模式生效
+品质光芒/Glow	Creative	available	0	功能在本模式生效
+品质光芒/Glow	Challenge	available	0	功能在本模式生效
+混乱牌组/Deck	Freeplay	disabled	1	模式限制，操作时有节流提示
+混乱牌组/Deck	Party	available	1	功能在本模式生效
+混乱牌组/Deck	Creative	available	1	功能在本模式生效
+混乱牌组/Deck	Challenge	disabled	1	模式限制，操作时有节流提示
+混乱牌组/Pool	Freeplay	disabled	1	模式限制，操作时有节流提示
+混乱牌组/Pool	Party	available	1	功能在本模式生效
+混乱牌组/Pool	Creative	available	1	功能在本模式生效
+混乱牌组/Pool	Challenge	disabled	1	模式限制，操作时有节流提示
+自由模式/main	Freeplay	available	1	功能在本模式生效
+自由模式/main	Party	disabled	1	模式限制，操作时有节流提示
+自由模式/main	Creative	disabled	1	模式限制，操作时有节流提示
+自由模式/main	Challenge	disabled	1	模式限制，操作时有节流提示
+自由模式/map	Freeplay	available	1	功能在本模式生效
+自由模式/map	Party	disabled	1	模式限制，操作时有节流提示
+自由模式/map	Creative	disabled	1	模式限制，操作时有节流提示
+自由模式/map	Challenge	disabled	1	模式限制，操作时有节流提示
+自由模式/spawn	Freeplay	available	1	功能在本模式生效
+自由模式/spawn	Party	disabled	1	模式限制，操作时有节流提示
+自由模式/spawn	Creative	disabled	1	模式限制，操作时有节流提示
+自由模式/spawn	Challenge	disabled	1	模式限制，操作时有节流提示
+视觉辅助/Main	Freeplay	available	0	功能在本模式生效
+视觉辅助/Main	Party	available	0	功能在本模式生效
+视觉辅助/Main	Creative	available	0	功能在本模式生效
+视觉辅助/Main	Challenge	available	0	功能在本模式生效
+通知中心/HubOptions	Freeplay	available	0	功能在本模式生效
+通知中心/HubOptions	Party	available	0	功能在本模式生效
+通知中心/HubOptions	Creative	available	0	功能在本模式生效
+通知中心/HubOptions	Challenge	available	0	功能在本模式生效
+配置快照/Main	Freeplay	available	0	功能在本模式生效
+配置快照/Main	Party	available	0	功能在本模式生效
+配置快照/Main	Creative	available	0	功能在本模式生效
+配置快照/Main	Challenge	available	0	功能在本模式生效

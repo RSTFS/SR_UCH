@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "features_declared": 28,
-  "groups_declared": 16,
+  "features_declared": 29,
+  "groups_declared": 17,
   "reflection_unique_keys": 33,
   "reflection_calls": 34,
   "harmony_patch_attributes": 50,

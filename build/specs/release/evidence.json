@@ -1,0 +1,15 @@
+{
+  "schema": "sr.release.evidence/1",
+  "generated_by": "tools/collect_release_evidence.py",
+  "release": {
+    "version": "SR_UCH 42F6400421E579A8  built 2026-11-26 12:55:31",
+    "release_id": "42F6400421E579A8",
+    "dll_sha256": "42f6400421e579a8afa18e6b287729b7291634891b271a41b59b3d9e64bbf505",
+    "dll_path": "D:\\EF\\Steam\\steamapps\\common\\Ultimate Chicken Horse\\BepInEx\\plugins\\SR_UCH.dll",
+    "game_dir": "D:\\EF\\Steam\\steamapps\\common\\Ultimate Chicken Horse"
+  },
+  "host": "RSTFS",
+  "created_at": "2026-11-26T12:55:46+0800",
+  "updated_at": "2026-11-26T12:55:46+0800",
+  "cases": []
+}

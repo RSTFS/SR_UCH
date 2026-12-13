@@ -1,0 +1,275 @@
+{
+  "schema": "sr.perf/1",
+  "generated_by": "tools/perf_report.py",
+  "collected_at": "2026-11-24T21:32:00",
+  "log": {
+    "path": "D:\\EF\\Steam\\steamapps\\common\\Ultimate Chicken Horse\\BepInEx\\LogOutput.log",
+    "bytes": 45964,
+    "sha256": "2224dfcd6a65eacfa42d9760edc98bbf2530250ac7004acb7b8ec282f9a8d210"
+  },
+  "budget_ms": 1.0,
+  "targets": {
+    "steady_ms": 0.35,
+    "p99_ms": 1.0
+  },
+  "stats": {
+    "samples": 166,
+    "p50_ms": 0.06,
+    "p95_ms": 0.23,
+    "p99_ms": 0.477,
+    "steady_ms": 0.057,
+    "max_ms": 1.02
+  },
+  "verdict": "ok",
+  "hooks": {
+    "联机看门狗": {
+      "avg_ms": 0.01,
+      "hz": 30.0,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "加载遮罩": {
+      "avg_ms": 0.01,
+      "hz": 30.0,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "联机兼容握手": {
+      "avg_ms": 0.01,
+      "hz": null,
+      "mark": "",
+      "peak_ms": 0.49,
+      "overruns": 1
+    },
+    "自由模式-地图网格": {
+      "avg_ms": 0.01,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "底栏-自检入口": {
+      "avg_ms": 0.01,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "自由相机-移动速度": {
+      "avg_ms": 0.0,
+      "hz": 30.0,
+      "mark": "",
+      "peak_ms": 6.67,
+      "overruns": 1
+    },
+    "品质光芒-扫描": {
+      "avg_ms": 0.0,
+      "hz": 30.0,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "重生-轮询": {
+      "avg_ms": 0.0,
+      "hz": 30.0,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "补丁归因": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "HUD": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "自身状态-穿模": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": 0.34,
+      "overruns": 1
+    },
+    "关卡边界": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "派对盒-自动道具": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "布局预设-锁自愈": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "通知中心-绑定与过期": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "角色-自动选择": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": 1.03,
+      "overruns": 1
+    },
+    "KEY_PARTYBOX": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "EX-延迟探测": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": 0.33,
+      "overruns": 1
+    },
+    "关卡重载-锁自愈": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "自由模式-地图": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "混乱牌组-每帧": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    },
+    "评分百分比-保持": {
+      "avg_ms": 0.0,
+      "hz": null,
+      "mark": "",
+      "peak_ms": null,
+      "overruns": 0
+    }
+  },
+  "hook_count": 22,
+  "peaks": [
+    {
+      "name": "自由相机-移动速度",
+      "peak_ms": 2.39,
+      "max_ms": 4.18,
+      "avg_ms": 0.27,
+      "warn_ms": 0.3,
+      "overruns": 1
+    },
+    {
+      "name": "自由相机-移动速度",
+      "peak_ms": 3.5,
+      "max_ms": 4.18,
+      "avg_ms": 0.36,
+      "warn_ms": 0.3,
+      "overruns": 17
+    },
+    {
+      "name": "自由相机-移动速度",
+      "peak_ms": 2.82,
+      "max_ms": 4.18,
+      "avg_ms": 0.29,
+      "warn_ms": 0.3,
+      "overruns": 17
+    },
+    {
+      "name": "自由相机-移动速度",
+      "peak_ms": 2.46,
+      "max_ms": 4.18,
+      "avg_ms": 0.26,
+      "warn_ms": 0.3,
+      "overruns": 18
+    },
+    {
+      "name": "自由相机-移动速度",
+      "peak_ms": 4.41,
+      "max_ms": 4.41,
+      "avg_ms": 0.46,
+      "warn_ms": 0.3,
+      "overruns": 18
+    },
+    {
+      "name": "EX-延迟探测",
+      "peak_ms": 0.33,
+      "max_ms": 0.33,
+      "avg_ms": 0.03,
+      "warn_ms": 0.3,
+      "overruns": 1
+    },
+    {
+      "name": "角色-自动选择",
+      "peak_ms": 1.03,
+      "max_ms": 1.03,
+      "avg_ms": 0.1,
+      "warn_ms": 0.3,
+      "overruns": 1
+    },
+    {
+      "name": "联机兼容握手",
+      "peak_ms": 0.41,
+      "max_ms": 0.49,
+      "avg_ms": 0.04,
+      "warn_ms": 0.3,
+      "overruns": 1
+    },
+    {
+      "name": "自身状态-穿模",
+      "peak_ms": 0.34,
+      "max_ms": 0.34,
+      "avg_ms": 0.03,
+      "warn_ms": 0.3,
+      "overruns": 1
+    },
+    {
+      "name": "自由相机-移动速度",
+      "peak_ms": 6.67,
+      "max_ms": 6.67,
+      "avg_ms": 0.67,
+      "warn_ms": 0.3,
+      "overruns": 1
+    }
+  ],
+  "tiers": [
+    {
+      "tier": "30Hz",
+      "pressure": 1.68,
+      "budget_ms": 1.0
+    },
+    {
+      "tier": "全速（每帧）",
+      "pressure": 0.35,
+      "budget_ms": 1.0
+    }
+  ]
+}

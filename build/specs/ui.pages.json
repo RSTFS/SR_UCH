@@ -1137,6 +1137,45 @@
           "id": "通知中心/HubOptions.footer"
         }
       ]
+    },
+    {
+      "id": "配置快照/Main",
+      "section": "配置快照",
+      "tab": "Main",
+      "name_zh": "快照",
+      "name_en": "Snapshots",
+      "order": 10,
+      "renderer": "RenderPage",
+      "file": "Features/ConfigSnap.cs",
+      "batch": 1,
+      "policy": "per-page",
+      "layer": "content",
+      "nodes": [
+        {
+          "kind": "page",
+          "id": "配置快照/Main.page"
+        },
+        {
+          "kind": "header",
+          "id": "配置快照/Main.header"
+        },
+        {
+          "kind": "tabs",
+          "id": "配置快照/Main.tabs"
+        },
+        {
+          "kind": "sections",
+          "id": "配置快照/Main.sections"
+        },
+        {
+          "kind": "rows",
+          "id": "配置快照/Main.rows"
+        },
+        {
+          "kind": "footer",
+          "id": "配置快照/Main.footer"
+        }
+      ]
     }
   ]
 }

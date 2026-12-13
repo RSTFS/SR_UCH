@@ -786,7 +786,7 @@
       "sites": [
         {
           "file": "Features/BuildingTools.cs",
-          "line": 172,
+          "line": 174,
           "text": "[HarmonyPatch(typeof(PiecePlacementCursor), \"ReceiveEvent\")]"
         }
       ],
@@ -815,7 +815,7 @@
         },
         {
           "file": "Features/BuildingTools.cs",
-          "line": 193,
+          "line": 195,
           "text": "MethodInfo m = SRApi.Ref.Method(typeof(PiecePlacementCursor), \"SetPiece\", \"自由放置（改写放置结果）\");"
         }
       ],
@@ -844,12 +844,12 @@
         },
         {
           "file": "Features/BuildingTools.cs",
-          "line": 195,
+          "line": 197,
           "text": "m = SRApi.Ref.Method(typeof(PiecePlacementCursor), \"FixedUpdate\", \"自由放置（补丁目标）\");"
         },
         {
           "file": "Features/BuildingTools.cs",
-          "line": 198,
+          "line": 200,
           "text": "m = SRApi.Ref.Method(typeof(PartyCursor), \"FixedUpdate\", \"自由放置（派生光标）\");"
         }
       ],
@@ -877,12 +877,12 @@
         },
         {
           "file": "Features/BuildingTools.cs",
-          "line": 195,
+          "line": 197,
           "text": "m = SRApi.Ref.Method(typeof(PiecePlacementCursor), \"FixedUpdate\", \"自由放置（补丁目标）\");"
         },
         {
           "file": "Features/BuildingTools.cs",
-          "line": 198,
+          "line": 200,
           "text": "m = SRApi.Ref.Method(typeof(PartyCursor), \"FixedUpdate\", \"自由放置（派生光标）\");"
         }
       ],
@@ -911,7 +911,7 @@
         },
         {
           "file": "Features/BuildingTools.cs",
-          "line": 215,
+          "line": 217,
           "text": "_heldOffsetField = SRApi.Ref.Field(typeof(PiecePlacementCursor), \"heldPositionOffset\", \"自由放置（关闭网格吸附）\");"
         }
       ],
@@ -959,7 +959,7 @@
       "sites": [
         {
           "file": "Features/Chat.Log.cs",
-          "line": 355,
+          "line": 354,
           "text": "[HarmonyPatch(typeof(ChatDisplay), \"DisplayNewMessage\")]"
         },
         {
@@ -987,7 +987,7 @@
       "sites": [
         {
           "file": "Features/Chat.Window.cs",
-          "line": 276,
+          "line": 280,
           "text": "[HarmonyPatch(typeof(ChatDisplay), \"Update\")]"
         }
       ],
@@ -1011,17 +1011,17 @@
       "sites": [
         {
           "file": "Features/Chat.Window.cs",
-          "line": 65,
+          "line": 66,
           "text": "SRApi.Ref.Override(\"ChatDisplay.VisibilityTimer\", \"聊天窗口（可见计时器：保持显示但不自己写 alpha，淡入淡出交给游戏）\");"
         },
         {
           "file": "Features/Chat.Window.cs",
-          "line": 256,
+          "line": 260,
           "text": "if (_fVisTimer == null) _fVisTimer = SRApi.Ref.Field(typeof(ChatDisplay), \"VisibilityTimer\", \"聊天窗口（可见计时器）\");"
         },
         {
           "file": "Features/Chat.Window.cs",
-          "line": 266,
+          "line": 270,
           "text": "if (_fVisTimer == null) _fVisTimer = SRApi.Ref.Field(typeof(ChatDisplay), \"VisibilityTimer\", \"聊天窗口（可见计时器）\");"
         },
         {
@@ -1051,22 +1051,22 @@
       "sites": [
         {
           "file": "Features/DestroyBlocks.cs",
-          "line": 420,
+          "line": 414,
           "text": "[HarmonyPatch(typeof(GameControl), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 132,
+          "line": 130,
           "text": "[HarmonyPatch(typeof(Character), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 157,
+          "line": 155,
           "text": "[HarmonyPatch(typeof(PiecePlacementCursor), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 166,
+          "line": 164,
           "text": "[HarmonyPatch(typeof(GameControl), \"Update\")]"
         }
       ],
@@ -1089,12 +1089,12 @@
       "sites": [
         {
           "file": "Features/Experiments.LevelBounds.cs",
-          "line": 76,
+          "line": 77,
           "text": "SRApi.Ref.Override(\"Cursor.boundary\", \"解除关卡边界：放置光标边界快照\");"
         },
         {
           "file": "Features/Experiments.LevelBounds.cs",
-          "line": 417,
+          "line": 418,
           "text": "System.Reflection.FieldInfo fi = RefCache.FieldOf(t, \"boundary\");"
         }
       ],
@@ -1117,12 +1117,12 @@
       "sites": [
         {
           "file": "Features/Experiments.LevelBounds.cs",
-          "line": 77,
+          "line": 78,
           "text": "SRApi.Ref.Override(\"ZoomCamera.frame\", \"解除关卡边界：相机取景框\");"
         },
         {
           "file": "Features/Experiments.LevelBounds.cs",
-          "line": 429,
+          "line": 428,
           "text": "_fiFrame = RefCache.FieldOf(typeof(ZoomCamera), \"frame\");"
         }
       ],
@@ -1145,7 +1145,7 @@
       "sites": [
         {
           "file": "Features/Experiments.Scene.cs",
-          "line": 219,
+          "line": 218,
           "text": "[HarmonyPatch(typeof(SceneManagerWrapper), \"LoadScene\")]"
         }
       ],
@@ -1168,7 +1168,7 @@
       "sites": [
         {
           "file": "Features/Experiments.Scene.cs",
-          "line": 228,
+          "line": 227,
           "text": "[HarmonyPatch(typeof(SceneManagerWrapper), \"LoadSceneAsync\")]"
         }
       ],
@@ -1197,12 +1197,12 @@
         },
         {
           "file": "Features/Experiments.Scene.cs",
-          "line": 125,
+          "line": 124,
           "text": "_fiSkip = SRApi.Ref.Field(typeof(UISplashScreen), \"SkipBool\", \"场景：关闭跳过加载动画需清此标志\");"
         },
         {
           "file": "Features/Experiments.Scene.cs",
-          "line": 130,
+          "line": 129,
           "text": "} catch (Exception __ex) { SRApi.Guard.Log(\"清 SkipBool\", __ex); }"
         }
       ],
@@ -1225,17 +1225,17 @@
       "sites": [
         {
           "file": "Features/FreePlay.Grid.cs",
-          "line": 80,
+          "line": 79,
           "text": "[HarmonyPatch(typeof(Graphpaper), \"disableGrid\")]"
         },
         {
           "file": "Features/FreePlay.Grid.cs",
-          "line": 38,
+          "line": 37,
           "text": "catch (Exception __p) { SRApi.LogWarn(\"地图网格/补丁跳过（Graphpaper.disableGrid 不存在）: \" + __p.Message); }"
         },
         {
           "file": "Features/FreePlay.Grid.cs",
-          "line": 63,
+          "line": 62,
           "text": "else gp.disableGrid();"
         }
       ],
@@ -1258,7 +1258,7 @@
       "sites": [
         {
           "file": "Features/FreePlay.Map.cs",
-          "line": 204,
+          "line": 232,
           "text": "[HarmonyPatch(typeof(ZoomCamera), \"Update\")]"
         }
       ],
@@ -1351,7 +1351,7 @@
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 141,
+          "line": 139,
           "text": "[HarmonyPatch(typeof(Character), \"FixedUpdate\")]"
         }
       ],
@@ -1464,12 +1464,12 @@
       "sites": [
         {
           "file": "Features/HUD.cs",
-          "line": 188,
+          "line": 187,
           "text": "SRApi.Ref.Override(\"VersusControl.placementTimer\", \"HUD（建造阶段剩余时间）\");"
         },
         {
           "file": "Features/Level.PartyBox.cs",
-          "line": 191,
+          "line": 192,
           "text": "System.Reflection.FieldInfo pt = SRApi.Ref.Field(typeof(VersusControl), \"placementTimer\","
         }
       ],
@@ -1492,7 +1492,7 @@
       "sites": [
         {
           "file": "Features/HUD.cs",
-          "line": 189,
+          "line": 188,
           "text": "SRApi.Ref.Override(\"VersusControl.levelTimer\", \"HUD（对局已用时间）\");"
         }
       ],
@@ -1515,7 +1515,7 @@
       "sites": [
         {
           "file": "Features/HUD.cs",
-          "line": 190,
+          "line": 189,
           "text": "SRApi.Ref.Override(\"VersusControl.countdownTimer\", \"HUD（决胜倒计时）\");"
         }
       ],
@@ -1538,7 +1538,7 @@
       "sites": [
         {
           "file": "Features/HUD.cs",
-          "line": 191,
+          "line": 190,
           "text": "SRApi.Ref.Override(\"ChallengeControl.runTime\", \"HUD（挑战计时）\");"
         }
       ],
@@ -1561,7 +1561,7 @@
       "sites": [
         {
           "file": "Features/HUD.cs",
-          "line": 192,
+          "line": 191,
           "text": "SRApi.Ref.Override(\"ChallengeControl.runStarted\", \"HUD（挑战是否已开始）\");"
         }
       ],
@@ -1687,7 +1687,7 @@
         },
         {
           "file": "Features/Level.PartyBox.cs",
-          "line": 193,
+          "line": 194,
           "text": "System.Reflection.FieldInfo pw = SRApi.Ref.Field(typeof(VersusControl), \"showingPlacementWarning\","
         },
         {
@@ -1750,12 +1750,12 @@
         },
         {
           "file": "Features/Level.PartyBox.cs",
-          "line": 164,
+          "line": 165,
           "text": "System.Reflection.MethodInfo toPlace = SRApi.Ref.Method(typeof(VersusControl), \"ToPlaceMode\", \"关卡派对盒：房客一起进建造状态\");"
         },
         {
           "file": "Features/Level.PartyBox.cs",
-          "line": 166,
+          "line": 167,
           "text": "try { toPlace.Invoke(vc, null); return; } catch (System.Exception __t) { SRApi.LogWarn(\"ToPlaceMode 失败，回退: \" + __t.Messa"
         }
       ],
@@ -1784,7 +1784,7 @@
         },
         {
           "file": "Features/Level.PartyBox.cs",
-          "line": 168,
+          "line": 169,
           "text": "System.Reflection.FieldInfo np = SRApi.Ref.Field(typeof(GameControl), \"nextPhase\", \"关卡派对盒：结束放置阶段\");"
         }
       ],
@@ -1813,7 +1813,7 @@
         },
         {
           "file": "Features/Level.PartyBox.cs",
-          "line": 174,
+          "line": 175,
           "text": "System.Reflection.MethodInfo su = SRApi.Ref.Method(typeof(VersusControl), \"SetupPlacementCursors\", \"关卡派对盒：同步放置光标\");"
         }
       ],
@@ -1842,7 +1842,7 @@
         },
         {
           "file": "Features/Level.PartyBox.cs",
-          "line": 255,
+          "line": 256,
           "text": "System.Reflection.FieldInfo f = vc != null ? SRApi.Ref.Field(typeof(VersusControl), \"IsSecondBox\", \"关卡派对盒流程\") : null;"
         }
       ],
@@ -1921,7 +1921,7 @@
       "sites": [
         {
           "file": "Features/Level.Snapshot.cs",
-          "line": 122,
+          "line": 119,
           "text": "[HarmonyPatch(typeof(QuickSaver), \"LoadSnapshotFromXmlDocument\")]"
         }
       ],
@@ -1944,7 +1944,7 @@
       "sites": [
         {
           "file": "Features/Level.Snapshot.cs",
-          "line": 190,
+          "line": 187,
           "text": "[HarmonyPatch(typeof(LoadingInterstitialSplash), \"FadeOut\")]"
         }
       ],
@@ -2263,17 +2263,17 @@
         },
         {
           "file": "Features/VisualAid.cs",
-          "line": 327,
+          "line": 312,
           "text": "[HarmonyPatch(typeof(Character), \"Update\")]"
         },
         {
           "file": "Features/VisualAid.cs",
-          "line": 334,
+          "line": 319,
           "text": "[HarmonyPatch(typeof(CharacterOpacityController), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 132,
+          "line": 130,
           "text": "[HarmonyPatch(typeof(Character), \"Update\")]"
         }
       ],
@@ -2296,7 +2296,7 @@
       "sites": [
         {
           "file": "Features/QuickAdjust.Score.cs",
-          "line": 228,
+          "line": 236,
           "text": "[HarmonyPatch(typeof(GamePlayer), \"OnDeserialize\")]"
         }
       ],
@@ -2321,12 +2321,12 @@
       "sites": [
         {
           "file": "Features/QuickAdjust.Score.cs",
-          "line": 261,
+          "line": 269,
           "text": "if (_gsbField == null) _gsbField = SRApi.Ref.Field(typeof(VersusControl), \"graphScoreBoardInstance\", \"评分折扣（取计分板实例）\");"
         },
         {
           "file": "Features/QuickAdjust.cs",
-          "line": 187,
+          "line": 188,
           "text": "SRApi.Ref.Override(\"VersusControl.graphScoreBoardInstance\", \"评分折扣（取计分板实例）\");"
         }
       ],
@@ -2351,12 +2351,12 @@
       "sites": [
         {
           "file": "Features/QuickAdjust.Score.cs",
-          "line": 269,
+          "line": 277,
           "text": "if (_relField == null) _relField = SRApi.Ref.Field(typeof(GraphScoreBoard), \"scorelineRelation\", \"评分折扣（分数条位置）\");"
         },
         {
           "file": "Features/QuickAdjust.cs",
-          "line": 188,
+          "line": 189,
           "text": "SRApi.Ref.Override(\"GraphScoreBoard.scorelineRelation\", \"评分折扣（分数条位置）\");"
         }
       ],
@@ -2379,7 +2379,7 @@
       "sites": [
         {
           "file": "Features/QuickAdjust.cs",
-          "line": 110,
+          "line": 111,
           "text": "[HarmonyPatch(typeof(Character), \"AttemptRespawn\")]"
         }
       ],
@@ -2402,7 +2402,7 @@
       "sites": [
         {
           "file": "Features/QuickAdjust.cs",
-          "line": 138,
+          "line": 139,
           "text": "[HarmonyPatch(typeof(Character), \"Enable\")]"
         }
       ],
@@ -2425,12 +2425,12 @@
       "sites": [
         {
           "file": "Features/VisualAid.cs",
-          "line": 327,
+          "line": 312,
           "text": "[HarmonyPatch(typeof(Character), \"Update\")]"
         },
         {
           "file": "Features/VisualAid.cs",
-          "line": 334,
+          "line": 319,
           "text": "[HarmonyPatch(typeof(CharacterOpacityController), \"Update\")]"
         }
       ],
@@ -2453,22 +2453,22 @@
       "sites": [
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 132,
+          "line": 130,
           "text": "[HarmonyPatch(typeof(Character), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 157,
+          "line": 155,
           "text": "[HarmonyPatch(typeof(PiecePlacementCursor), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 166,
+          "line": 164,
           "text": "[HarmonyPatch(typeof(GameControl), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 183,
+          "line": 181,
           "text": "[HarmonyPatch(typeof(KeyboardInput), \"Update\")]"
         }
       ],
@@ -2491,7 +2491,7 @@
       "sites": [
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 174,
+          "line": 172,
           "text": "[HarmonyPatch(typeof(Cursor), \"checkCameraToggle\")]"
         }
       ],
@@ -2514,22 +2514,22 @@
       "sites": [
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 132,
+          "line": 130,
           "text": "[HarmonyPatch(typeof(Character), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 157,
+          "line": 155,
           "text": "[HarmonyPatch(typeof(PiecePlacementCursor), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 166,
+          "line": 164,
           "text": "[HarmonyPatch(typeof(GameControl), \"Update\")]"
         },
         {
           "file": "SR_UCH/SR.Input.cs",
-          "line": 183,
+          "line": 181,
           "text": "[HarmonyPatch(typeof(KeyboardInput), \"Update\")]"
         }
       ],
@@ -2577,7 +2577,7 @@
       "inherited": 1
     },
     "dump_sha256": "b8a5bdb605ecb0ab0e471905f69d18ac37841a13ff2396d3490048f0be25c73b",
-    "at": "2026-10-03T11:53:03Z",
+    "at": "2026-11-23T14:13:16Z",
     "checked_basis": "unique (type,member); scene/net_magic/patch_implicit/external/alias excluded",
     "fingerprint_hash": "88e2695cb4ae9b4da8e548d4c30d60b2c71fd8861bded265f303b90cd96e7c27",
     "tool": "uch.py fingerprint --dump"

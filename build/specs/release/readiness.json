@@ -1,0 +1,337 @@
+{
+  "schema": "sr.release.readiness/1",
+  "decision": "HOLD",
+  "reason": "运行时证据未闭合：Chaos:BLOCKED、DestroyBlocks:BLOCKED、LevelBoundsUnlock:BLOCKED、FreeCam:BLOCKED、AutoPartyItem:BLOCKED、LevelPartyBox:BLOCKED、Online:BLOCKED、品质光芒:BLOCKED",
+  "feature_count": 29,
+  "high_count": 7,
+  "blockers": [
+    "Chaos:BLOCKED",
+    "DestroyBlocks:BLOCKED",
+    "LevelBoundsUnlock:BLOCKED",
+    "FreeCam:BLOCKED",
+    "AutoPartyItem:BLOCKED",
+    "LevelPartyBox:BLOCKED",
+    "Online:BLOCKED",
+    "品质光芒:BLOCKED"
+  ],
+  "risk_invariants": [
+    "destroyblocks-perm",
+    "freecam-fov",
+    "levelbounds-camera",
+    "online-join-timeout",
+    "partybox-host"
+  ],
+  "release": {
+    "version": "SR_UCH 42F6400421E579A8  built 2026-11-26 12:55:31",
+    "release_id": "42F6400421E579A8",
+    "dll_sha256": "42f6400421e579a8afa18e6b287729b7291634891b271a41b59b3d9e64bbf505",
+    "dll_path": "D:\\EF\\Steam\\steamapps\\common\\Ultimate Chicken Horse\\BepInEx\\plugins\\SR_UCH.dll",
+    "source": "game_dir"
+  },
+  "evidence": {
+    "path": "build/specs/release/evidence.json",
+    "gate": "AUDIT-002",
+    "summary": {
+      "plan_total": 8,
+      "manifest_cases": 0,
+      "pass": 0,
+      "fail": 0,
+      "blocked": 0,
+      "valid_pass": 0,
+      "missing": 8
+    },
+    "errors": []
+  },
+  "rows": [
+    {
+      "id": "sr.buildingpresets",
+      "name": "BuildingPresets",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.buildingtools",
+      "name": "BuildingTools",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.buildunlimiter",
+      "name": "BuildUnlimiter",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.chaos",
+      "name": "Chaos",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R5 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.character",
+      "name": "Character",
+      "risk": "medium",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.chat",
+      "name": "Chat",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.configsnap",
+      "name": "配置快照",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.destroyblocks",
+      "name": "DestroyBlocks",
+      "risk": "high",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R6 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.experiments",
+      "name": "Experiments",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.levelboundsunlock",
+      "name": "LevelBoundsUnlock",
+      "risk": "high",
+      "status": "已修复",
+      "fix": "levelbounds-camera",
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R2 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.freecam",
+      "name": "FreeCam",
+      "risk": "high",
+      "status": "已修复",
+      "fix": "freecam-fov",
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R1 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.removeui3",
+      "name": "RemoveUI3",
+      "risk": "medium",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.splashtools",
+      "name": "SplashTools",
+      "risk": "medium",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.lobbytools",
+      "name": "LobbyTools",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.freeplay.grid",
+      "name": "FreePlayGrid",
+      "risk": "medium",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.freeplay.self",
+      "name": "SelfState",
+      "risk": "medium",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.freeplay",
+      "name": "FreePlay",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.roundhud",
+      "name": "HUD",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.autopartyitem",
+      "name": "AutoPartyItem",
+      "risk": "high",
+      "status": "已修复",
+      "fix": "autopartyitem-deadcode",
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R4 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.partybomb",
+      "name": "PartyBomb",
+      "risk": "medium",
+      "status": "已登记",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.dropheldpiece",
+      "name": "DropHeldPiece",
+      "risk": "medium",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.levelpartybox",
+      "name": "LevelPartyBox",
+      "risk": "high",
+      "status": "已修复",
+      "fix": "levelpartybox-busy",
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R3 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.level",
+      "name": "Level",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.notifyhub",
+      "name": "通知中心",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.online",
+      "name": "Online",
+      "risk": "high",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R7 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.partyglow",
+      "name": "品质光芒",
+      "risk": "high",
+      "status": "已修复",
+      "fix": "partyglow-cache",
+      "runtime_status": "BLOCKED",
+      "evidence": "runtime_regression.json#R8 + RISK-001",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.playertracker",
+      "name": "PlayerTracker",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.quickadjust",
+      "name": "QuickAdjust",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    },
+    {
+      "id": "sr.visualaid",
+      "name": "视觉辅助",
+      "risk": "low",
+      "status": "通过（静态）",
+      "fix": null,
+      "runtime_status": "STATIC_ONLY",
+      "evidence": "AUDIT-001 静态结论",
+      "rollback": "关闭功能开关；必要时 build.ps1 -Rollback"
+    }
+  ]
+}

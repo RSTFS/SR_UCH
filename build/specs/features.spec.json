@@ -15,11 +15,17 @@
       "_blockInputEntry",
       "_captureStartFrame",
       "_capturing",
+      "_comboScroll",
+      "_comboSeq",
+      "_comboSeqFrame",
+      "_comboSeenFrame",
+      "_comboSkipFrame",
       "_cursorMoveTex",
       "_cursorResizeTex",
       "_cursorTex",
       "_dirty",
       "_disabledPluginsEntry",
+      "_editSelfFrame",
       "_externalPlugins",
       "_font",
       "_forceZh",
@@ -70,6 +76,18 @@
   "artifacts": {
     "dll": "SR_UCH.dll",
     "deploy_target": "BepInEx\\plugins"
+  },
+  "release": {
+    "high_risk": [
+      "sr.freecam",
+      "sr.levelboundsunlock",
+      "sr.levelpartybox",
+      "sr.destroyblocks",
+      "sr.online",
+      "sr.autopartyitem",
+      "sr.partyglow"
+    ],
+    "note": "发布高风险集合唯一声明：release_evidence.py / uch.py REL-004 只读这里，不再各写一份。"
   },
   "deployment": {
     "schema": 1,
@@ -314,6 +332,12 @@
       "feature_ids": [
         "sr.visualaid"
       ]
+    },
+    {
+      "id": "ConfigSnap",
+      "feature_ids": [
+        "sr.configsnap"
+      ]
     }
   ],
   "core_features": [],
@@ -524,6 +548,13 @@
       "version": "1.0",
       "modes": "all",
       "provides": []
+    },
+    {
+      "id": "sr.configsnap",
+      "name": "配置快照",
+      "version": "1.0",
+      "modes": "all",
+      "provides": []
     }
   ],
   "cfgColumns": {
@@ -545,7 +576,7 @@
     "scroll_restore": "per-page",
     "wheel_positive": "up",
     "layers": "UiLayer",
-    "note": "页级 ViewState 由 SrPageModel 的编译期常量驱动；29 页节点树由 ui.pages.json 声明，绘制仍由各功能自己负责（双轨，未切换）。",
+    "note": "页级 ViewState 由 SrPageModel 的编译期常量驱动；页面节点树由 ui.pages.json 声明，绘制仍由各功能自己负责（双轨，未切换）。",
     "page_model": "build/specs/ui.pages.json"
   },
   "cfg": {
@@ -721,7 +752,6 @@
       "tools/spec_engine.py",
       "tools/uch_rules.py",
       "tools/maint_ops.py",
-      "tools/materialize.py",
       "tools/check_architecture.py",
       "tools/check_uimodel.py"
     ],
@@ -750,7 +780,7 @@
       },
       {
         "id": "M04",
-        "title": "声明式页面模型（29 页 / 双轨）",
+        "title": "声明式页面模型（页数按 spec 派生 / 双轨）",
         "chk": "UI-001"
       },
       {
@@ -822,7 +852,9 @@
       "ScrollMath",
       "RuntimeRules",
       "PresetXmlPolicy",
-      "RoundTruth"
+      "RoundTruth",
+      "BuildGate",
+      "BuildKind"
     ],
     "note": "其余 Pure 文件仅由 tests/PureTests.cs 与 Python 守卫复用，不参与运行时；清单由 PUR-002 双向核对。"
   }
