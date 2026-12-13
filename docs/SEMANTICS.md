@@ -1,7 +1,7 @@
 # SR_UCH 语义手册（SEMANTICS）
 
 > 本文件由 `tools/build_anchors.py render` 从 `build/specs/semantics/anchors.json` 生成，请勿手改。
-> 生成时间：2026-11-26 22:39
+> 生成时间：2026-12-13 13:01
 
 ## 这份文件回答什么
 
@@ -137,7 +137,7 @@
 python tools/build_anchors.py seed      # 手写语义 → anchors.semantic.json
 python tools/build_anchors.py describe  # 注册表/注释 → anchors.contracts.json
 python tools/build_anchors.py build     # 指纹 → 行号 → anchors.json
-python tools/check_semantics.py         # 覆盖率 + 哈希 + 漂移三态
+python tools/build_anchors.py check     # 覆盖率 + 哈希 + 漂移三态
 python tools/build_anchors.py render    # 重建本文件
 ```
 

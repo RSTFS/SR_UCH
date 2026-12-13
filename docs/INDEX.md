@@ -26,6 +26,16 @@
 
 ## 结构：一个入口 / 一个引擎 / 一份规则
 
+```
+  MainPlugin / Features/*        功能实现（只经 SRApi 碰游戏）
+        │ 只依赖
+  SR_UCH/Contracts/*            契约层：SRApi、页面模型、健康快照
+        │ 只依赖
+  Pure/*                        纯函数层：判定、门控、构建三态（无 Unity、可断言）
+```
+
+依赖只能向下。`tools/check_architecture.py` 逐文件核方向，反向引用即红（ARCH-001）。
+
 - 唯一声明：`build/specs/features.spec.json`（schema 3，旧版直接拒绝）
 - 唯一入口：`tools/uch.py`（verify / gen / doctor / smoke / add / remove / docs …）
 - 维护入口：`tools/maintain.py`（status / verify / release / evidence）
@@ -33,9 +43,9 @@
 - 唯一规则：`tools/uch_rules.py`（33 条机械守卫，`uch.py rules --suite all`）
 - 独立守卫：`tools/check_architecture.py`（分层）、`tools/check_uimodel.py`（页面）
 - 语义手册：`docs/SEMANTICS.md`（`tools/build_anchors.py render` 生成；绑定 × 源码锚点 × 语义契约 × 失效降级）
-- 性能阈值：`docs/PERF.md`（预算/档位/告警/验收目标；`tools/check_perf.py` 逐值对账）
-- 页面矩阵：`docs/MODES.md`（30 页 × 4 模式 = 120 格；`tools/build_mode_matrix.py` 重算对账）
-- 运行时证据：`docs/RUNTIME_EVIDENCE.md`（R1–R8 日志/截图/检查项；`AUDIT-002` 逐哈希校验）
+- 性能阈值：`docs/REPORTS.md` 第 2 节（声明 `build/specs/perf/thresholds.json`；`tools/check_perf.py` 逐值对账）
+- 页面矩阵：`docs/REPORTS.md` 第 1 节（30 页 × 4 模式 = 120 格；`tools/check_uimodel.py --modes` 重算对账）
+- 运行时证据：`docs/REPORTS.md` 第 3 节（R1–R8 日志/截图/检查项；`AUDIT-002` 逐哈希校验）
 - 构建：`build/build.ps1`（rsp 单链）、`build/run-tests.ps1`（真实程序集测试）
 - 派生物：`build/rsp/`、`build/specs/generated/`、`*.g.cs` 由 `uch.py gen` 重算，勿手改
 
