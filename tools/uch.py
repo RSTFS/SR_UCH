@@ -36,6 +36,19 @@ UCH_VERSION = 2
 REQUIRED_SPEC_SCHEMA = 3
 UCH_CHECKS = GENDIR + '/checks.generated.json'
 
+# 这几个文件按设计就在 CC 父目录（编排脚本、纲领、反编译源码），不在 SR_UCH 仓库里。
+# 于是 CI 单独克隆时它们必然缺失——那是运行环境差异，不是仓库缺陷，相关门禁记 INFO。
+WORKSPACE_ONLY = ('build.ps1', 'SR_UCH-PROGRAM.md', 'Assembly-CSharp.decompiled.cs')
+
+
+def parent_file(name):
+    return os.path.join(ROOT, '..', name)
+
+
+def standalone_clone():
+    """父目录不是 CC 工作区（例如 CI 里单独克隆本仓库）时为 True。"""
+    return not any(os.path.exists(parent_file(n)) for n in WORKSPACE_ONLY)
+
 
 def rd(p):
     b = open(p, 'rb').read()
@@ -593,6 +606,9 @@ def C():
     add('MANIFEST-001', 'verify.manifest.json 自洽', _manifest001)
     def _sem001():
         # 语义锚点守卫：实现在 tools/build_anchors.py check，此处只做路由与结论汇总。
+        # 锚点绑定的是反编译源码（在 CC 父目录、不入库），独立克隆里没有可比对的对象。
+        if not os.path.exists(parent_file('Assembly-CSharp.decompiled.cs')):
+            return (False, '独立克隆无反编译源码（CC 父目录）：语义锚点跳过（本机上下文）', 'info')
         r = subprocess.run([sys.executable, 'tools/build_anchors.py', 'check'], cwd=ROOT,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
                            env=dict(os.environ, PYTHONIOENCODING='utf-8'))
@@ -932,8 +948,10 @@ def C():
     add('DOC-004', 'docs/ 内部相对链接可达（无断链）', _doc004)
 
     def _doc005():
-        p = os.path.join(ROOT, '..', 'SR_UCH-PROGRAM.md')
+        p = parent_file('SR_UCH-PROGRAM.md')
         if not os.path.exists(p):
+            if standalone_clone():
+                return (False, '独立克隆无 CC 父目录的纲领文件：跳过（本机上下文）', 'info')
             return (False, '缺纲领文件 SR_UCH-PROGRAM.md')
         s = io.open(p, encoding='utf-8-sig').read()
         miss = [d for d in range(1, 11) if ('| D%d |' % d) not in s]
@@ -998,22 +1016,34 @@ def C():
 
     # ---- 发布回滚（D9）----
     def _root_build():
-        return io.open(os.path.join(ROOT, '..', 'build.ps1'), encoding='utf-8-sig').read()
+        """取 CC 父目录的编排脚本；独立克隆里它按设计不存在，回 (None, INFO 结果)。"""
+        p = parent_file('build.ps1')
+        if os.path.exists(p):
+            return io.open(p, encoding='utf-8-sig').read(), None
+        if standalone_clone():
+            return None, (False, 'build.ps1 在 CC 父目录，独立克隆里不存在：跳过（本机上下文）', 'info')
+        return None, (False, '缺 CC 父目录的 build.ps1：编排入口丢了')
 
     def _rel001():
-        s = _root_build()
+        s, skip = _root_build()
+        if skip:
+            return skip
         ok = ('[switch]$Rollback' in s) and ('.sr_rollback' in s) and ('Copy-Item' in s)
         return (ok, '-Rollback 备份目录 + 还原实现齐备' if ok else '缺 -Rollback 参数或还原逻辑')
     add('REL-001', 'build.ps1 支持 -Rollback 一键还原', _rel001)
 
     def _rel002():
-        s = _root_build()
+        s, skip = _root_build()
+        if skip:
+            return skip
         ok = ('[switch]$VerifyRelease' in s) and ('SR_UCH.release.json' in s) and ('Get-FileHash' in s)
         return (ok, '-VerifyRelease 逐文件哈希 + 版本串核对' if ok else '缺 -VerifyRelease 或哈希核对')
     add('REL-002', 'build.ps1 支持 -VerifyRelease 发布自校验', _rel002)
 
     def _rel003():
-        s = _root_build()
+        s, skip = _root_build()
+        if skip:
+            return skip
         parts = {'部署前备份': 'prev', '清单写入': 'ConvertTo-Json',
                  '版本串': 'SR_UCH.version.txt', '哈希': 'Get-FileHash'}
         miss = [k for k, v in parts.items() if v not in s]
@@ -1068,7 +1098,9 @@ def C():
             bad.append('汇总数字不一致')
         report = '../artifacts/release_readiness.md'
         if not exists(report):
-            bad.append('缺发布就绪报告：%s' % report)
+            # 就绪报告在 CC 父目录的 artifacts/，独立克隆里没有；矩阵本身已在上文校验完毕。
+            if not standalone_clone():
+                bad.append('缺发布就绪报告：%s' % report)
         elif d.get('decision') not in rd(report):
             bad.append('报告未写判定：%s' % d.get('decision'))
         return (not bad, ', '.join(bad) or '%d/%d 功能；%d 高风险；判定 %s（%d 阻塞）' % (len(rows), len(feats), len(high), expected, len(blockers)))
