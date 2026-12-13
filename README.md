@@ -70,3 +70,15 @@ Close the game first.
 
 Unofficial fan project, not affiliated with Clever Endeavour Games. Use at your own risk;
 back up saves before experimenting with level/building tools.
+
+## Design decisions (what we deliberately don''t do)
+
+| Decision | Why |
+|---|---|
+| No new gates | 85 checks already cover the contracts; a new gate costs more to maintain than it catches |
+| Evidence gate is graded by release state | While the release is not declared GO, missing evidence for the current release is INFO; only a claimed GO must carry matching evidence |
+| Deploy only via `.\build.ps1 -Deploy` | The inner `SR_UCH\build\build.ps1 -Deploy` is disabled: it copies one DLL, backs nothing up and writes no release manifest |
+| Archive every deployed build by content hash | The current DLL is saved as `.sr_archive\SR_UCH_<hash12>.dll`; `-Rollback` only knows the previous build, so a lost copy cannot be recovered |
+| No automated R1-R8 screenshots | They require a real match; generating them automatically would be fabricating evidence, so the release stays HOLD |
+| Build-limit write is not deferred | `sr.buildunlimiter` once showed 696ms, seen in a single boot and never reproduced; no evidence justifies a behaviour change |
+| 30 runtime features vs 29 declared | The extra one is the external `ExModule` (`[SR] 已加载外部功能`), not an undeclared feature |
