@@ -318,11 +318,7 @@ def derive():
         rd(CONTRACTS + '/HealthSnapshot.cs').split('internal static readonly string[] Fields')[1].split('};')[0])
     gen('health.schema.json', hs)
 
-    # ---- artifacts.manifest ----
-    am = js(GENDIR + '/artifacts.manifest.json')
-    am['dll'] = s['artifacts']['dll']
-    am['groups'] = [g['id'] for g in s['groups']]
-    gen('artifacts.manifest.json', am)
+    # ---- artifacts.manifest 已删：没有任何读取方，spec 的 artifacts 段就是唯一声明 ----
 
     # ---- 功能目录（唯一一份：分组 + 逻辑功能数 + id 清单）----
     idx = ['# 功能索引（生成）', '', '| 功能分组 | 逻辑功能数 | id |', '|---|---|---|']
@@ -427,12 +423,7 @@ def derive():
           '        }', '    }', '}', '']
     out[GENERATED_CS + '/SrUiShadowGate.g.cs'] = ('\n'.join(us), False)
 
-    # ---- 新增：golden selftest / smoke 步骤 ----
-    gen('health.golden.json', {
-        'schema': 1, 'source': 'selftest.expected.json',
-        'expect': {k: exp[k] for k in ['features_declared', 'groups_declared', 'reflection_unique_keys', 'contract']},
-        'note': '离线重放用；进游戏实取 [SR.SelfTest] 后写 health.actual.json 与本文件比对。',
-    })
+    # ---- 新增：smoke 步骤 + 期望自检值（合成一份，不另立 golden 文件）----
     gen('ship.checklist.json', {
         'schema': 1,
         'items': [
@@ -445,6 +436,8 @@ def derive():
     })
     gen('smoke.generated.json', {
         'schema': 1,
+        # 期望自检值就放在这里：离线重放与 uch.py smoke 共用同一份，不再单独维护 golden 文件。
+        'expect': {k: exp[k] for k in ['features_declared', 'groups_declared', 'reflection_unique_keys', 'contract']},
         'steps': [
             {'id': 'S1', 'name': 'clone-clean', 'cmd': 'spec_engine.py verify'},
             {'id': 'S2', 'name': 'generate', 'cmd': 'spec_engine.py generate'},

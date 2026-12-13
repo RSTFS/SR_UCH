@@ -14,7 +14,7 @@ SPEC = 'build/specs/features.spec.json'
 GEN = 'build/specs/generated'
 
 # docs/ 的唯一白名单；uch.py 的 DOC-001 与 POL-001 都从这里派生。
-DOC_FILES = ('INDEX.md', 'MODES.md', 'PERF.md', 'RUNTIME_EVIDENCE.md', 'SEMANTICS.md')
+DOC_FILES = ('INDEX.md', 'REPORTS.md', 'SEMANTICS.md')
 
 
 def rb(p):

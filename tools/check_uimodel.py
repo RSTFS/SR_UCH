@@ -293,7 +293,87 @@ def finish():
     return 0
 
 
-if __name__ == '__main__':
-    sys.exit(main())
 
-# 本脚本由 tools/uch.py 统一调度；保留独立入口供本地单机排查。
+# ---------------------------------------------------------------- 页面 × 模式矩阵
+# 原先独立的 tools/build_mode_matrix.py 并到这里：同一个页面声明，模型与矩阵一套工具算完。
+MM_PAGES = 'build/specs/ui.pages.json'
+MM_OUT = 'build/specs/ui.modes.json'
+MM_OUT_TSV = 'build/specs/ui.modes.tsv'
+MM_MODES = ['Freeplay', 'Party', 'Creative', 'Challenge']
+MM_BIT = {'Freeplay': 1, 'Party': 2, 'Creative': 4, 'Challenge': 8}
+MM_ATTR = re.compile(r'\[SrFeature\([^\]]*?Modes\s*=\s*(?:\(int\)\s*)?\(?\s*SRApi\.ModeMask\.(\w+)'
+                     r'((?:\s*\|\s*SRApi\.ModeMask\.\w+)*)\s*\)?\)?')
+MM_HINT = ('GateFeatureForAction', 'RegisterRowGate', '模式限制',
+           '仅自由模式', 'freeplay only', '仅挑战模式', 'challenge mode only', '仅派对')
+
+
+def mm_file_masks(path):
+    """返回该文件所有 [SrFeature] 的模式掩码 OR；无声明返回 None（不限）。"""
+    text = rd(path)
+    found = False
+    mask = 0
+    for m in MM_ATTR.finditer(text):
+        found = True
+        parts = [m.group(1)] + re.findall(r'ModeMask\.(\w+)', m.group(2) or '')
+        for p in parts:
+            mask |= MM_BIT.get(p, 0)
+    # 声明了 SrFeature 但没写 Modes：也算“不限”
+    return mask if found and mask else None
+
+
+def modes_derive():
+    decl = json.load(io.open(MM_PAGES, encoding='utf-8-sig'))
+    cells = []
+    for p in decl['pages']:
+        f = p['file']
+        mask = mm_file_masks(f)
+        hinted = any(k in rd(f) for k in MM_HINT)
+        for mode in MM_MODES:
+            if mask is None or (mask & MM_BIT[mode]):
+                state, why = 'available', '功能在本模式生效'
+            else:
+                state, why = 'disabled', ('模式限制，操作时有节流提示' if hinted else '模式限制，无提示')
+            cells.append({'page': p['id'], 'file': f, 'mode': mode,
+                          'state': state, 'hint': bool(hinted), 'why': why})
+    silent = [c['page'] + '@' + c['mode'] for c in cells if c['state'] == 'disabled' and not c['hint']]
+    return {'schema': 'sr.ui.modes/1',
+            'source': MM_PAGES,
+            'note': '%d 页 × %d 模式；available=功能生效，disabled=模式限制' % (len(decl['pages']), len(MM_MODES)),
+            'modes': MM_MODES,
+            'page_count': len(decl['pages']),
+            'cell_count': len(cells),
+            'counts': {'available': sum(1 for c in cells if c['state'] == 'available'),
+                       'disabled': sum(1 for c in cells if c['state'] == 'disabled'),
+                       'hinted': sum(1 for c in cells if c['state'] == 'disabled' and c['hint']),
+                       'silent': len(silent)},
+            'silent': silent,
+            'cells': cells}
+
+
+def modes_main():
+    gen = '--generate' in sys.argv
+    d = modes_derive()
+    body = json.dumps(d, ensure_ascii=False, indent=2, sort_keys=True) + '\n'
+    tsv = 'page\tmode\tstate\thint\twhy\n' + ''.join(
+        '%s\t%s\t%s\t%d\t%s\n' % (c['page'], c['mode'], c['state'], 1 if c['hint'] else 0, c['why'])
+        for c in d['cells'])
+    if gen:
+        io.open(MM_OUT, 'wb').write(body.encode('utf-8'))
+        io.open(MM_OUT_TSV, 'wb').write(tsv.encode('utf-8'))
+        print('[modes] 已写 %s + %s（%d 格 / available %d / disabled %d / silent %d）'
+              % (MM_OUT, MM_OUT_TSV, d['cell_count'], d['counts']['available'],
+                 d['counts']['disabled'], d['counts']['silent']))
+    if not os.path.exists(MM_OUT):
+        print('[modes] 缺 %s：先跑 --modes --generate' % MM_OUT)
+        return 1
+    same = rd(MM_OUT) == body
+    same_tsv = os.path.exists(MM_OUT_TSV) and rd(MM_OUT_TSV) == tsv
+    print('[modes] 声明文件与重算%s；TSV %s；silent %d（文档见 docs/REPORTS.md 第 1 节）'
+          % ('一致' if same else '不一致', '一致' if same_tsv else '不一致', d['counts']['silent']))
+    return 0 if same and same_tsv and not d['counts']['silent'] else 1
+
+
+if __name__ == '__main__':
+    if '--modes' in sys.argv:
+        sys.exit(modes_main())
+    sys.exit(main())

@@ -30,7 +30,7 @@ REPORT = os.path.join(PERF_DIR, 'report.json')
 BASELINE = os.path.join(PERF_DIR, 'baseline.json')
 ALLOW = os.path.join(PERF_DIR, 'allow.json')
 HOOKS_CS = os.path.join(ROOT, 'SR_UCH', 'SR.Hooks.cs')
-PERF_MD = os.path.join(ROOT, 'docs', 'PERF.md')
+PERF_MD = os.path.join(ROOT, 'docs', 'REPORTS.md')  # 阈值表已并入唯一报告文档第 2 节
 
 CONSTS = ['TickBudgetMs', 'Tier1Factor', 'Tier2Factor', 'UpgradeFactor', 'TierSwitchFrames', 'TickWarnMs', 'TickBadMs']
 BAD_TOKENS = [
@@ -168,7 +168,7 @@ def rule004():
     if set(code_vals) != set(CONSTS):
         bad.append('代码里缺常量: %s' % (sorted(set(CONSTS) - set(code_vals))))
     if set(doc_vals) != set(CONSTS):
-        bad.append('docs/PERF.md 缺行: %s' % (sorted(set(CONSTS) - set(doc_vals))))
+        bad.append('docs/REPORTS.md 第 2 节缺行: %s' % (sorted(set(CONSTS) - set(doc_vals))))
     for c in CONSTS:
         if c in code_vals and c in doc_vals and code_vals[c] != doc_vals[c]:
             bad.append('%s 代码 %s != 文档 %s' % (c, code_vals[c], doc_vals[c]))
@@ -177,7 +177,7 @@ def rule004():
             print('  [FAIL] ' + b)
         print('== PERF-004 FAIL ==')
         return 1
-    print('== PERF-004 PASS（7 个常量与 docs/PERF.md 一致）==')
+    print('== PERF-004 PASS（%d 个常量与 docs/REPORTS.md 第 2 节一致）==' % len(CONSTS))
     return 0
 
 

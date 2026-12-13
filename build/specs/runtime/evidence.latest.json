@@ -1,12 +1,12 @@
 {
   "schema": "sr.runtime/1",
   "generated_by": "tools/collect_runtime.py",
-  "collected_at": "2026-12-13T12:48:44",
+  "collected_at": "2026-12-13T13:06:28",
   "host": "RSTFS",
   "log": {
     "path": "D:\\EF\\Steam\\steamapps\\common\\Ultimate Chicken Horse\\BepInEx\\LogOutput.log",
-    "bytes": 7720,
-    "sha256": "f9510221a285d60178ee1f4d5fc115fd955763aee07c89b454e3f308a91d59bd"
+    "bytes": 7478,
+    "sha256": "cdb95f6814e644a4551d4087dc58179b6924cef172ee34ffc96a8854ba013a6a"
   },
   "verdict": "ok",
   "parsed": {
@@ -29,15 +29,15 @@
       }
     },
     "boot_ms": {
-      "SetupStandaloneConfig": 12,
+      "SetupStandaloneConfig": 8,
       "MigrateLegacyConfigNames": 0,
       "AssemblyResolve": 0,
-      "InjectApiSinks": 26,
-      "PatchOwnConfigFile": 3,
-      "InitializeTweaks": 2072,
-      "LoadExternal": 244,
+      "InjectApiSinks": 14,
+      "PatchOwnConfigFile": 2,
+      "InitializeTweaks": 1409,
+      "LoadExternal": 278,
       "InitializeTweaks(late)": 1,
-      "RebuildFeatureManifest": 144,
+      "RebuildFeatureManifest": 156,
       "NetHandshake": 0
     },
     "gate": {

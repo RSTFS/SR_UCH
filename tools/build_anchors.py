@@ -541,7 +541,7 @@ def render_main():
         'python tools/build_anchors.py seed      # 手写语义 → anchors.semantic.json',
         'python tools/build_anchors.py describe  # 注册表/注释 → anchors.contracts.json',
         'python tools/build_anchors.py build     # 指纹 → 行号 → anchors.json',
-        'python tools/check_semantics.py         # 覆盖率 + 哈希 + 漂移三态',
+        'python tools/build_anchors.py check     # 覆盖率 + 哈希 + 漂移三态',
         'python tools/build_anchors.py render    # 重建本文件',
         '```',
         '',
@@ -564,12 +564,145 @@ def run_all():
     return rc
 
 
+# ---------------------------------------------------------------- 守卫（check）
+# 原先独立的 tools/check_semantics.py 并到这里：同一个锚点数据，派生与守卫放一处，
+# 少一个入口，也少一份各自的路径常量。
+SEM_WINDOW = 500
+SEM_REQUIRED = ('id', 'kind', 'domain', 'type', 'member', 'source', 'line', 'snippet', 'sha256', 'owner',
+                'semantic', 'level', 'degrade', 'semantic_source')
+SEM_DOMAINS = ('round', 'partybox', 'spawn', 'camera', 'ui', 'character', 'mode', 'net', 'cfg', 'contract',
+               'scene', 'net_magic', 'semantic')
+
+
+def sem_classify(kind):
+    return 'patch' if kind in ('patch', 'patch_dynamic') else kind
+
+
+def sem_universe_keys(fp_path):
+    fp = json.load(io.open(fp_path, encoding='utf-8'))
+    keys = set()
+    for e in fp['entries']:
+        kind = sem_classify(e['kind'])
+        member = e['member']
+        if kind == 'patch_implicit' and '|' in e['signature']:
+            member = e['signature'].split('|')[-1]
+        keys.add((kind, e['type'], member or e['signature']))
+    return keys, len(fp['entries'])
+
+
+def sem_load_lines(path):
+    with io.open(path, encoding='utf-8', errors='replace') as f:
+        return f.read().split('\n')
+
+
+def sem_main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(prog='build_anchors.py check')
+    ap.add_argument('--dump', default=DUMP)
+    ap.add_argument('--anchors', default=OUT)
+    ap.add_argument('--fingerprint', default=FP)
+    ap.add_argument('--list', action='store_true')
+    ap.add_argument('--no-coverage', action='store_true')
+    a = ap.parse_args(argv)
+
+    for p in (a.anchors, a.dump):
+        if not os.path.exists(p):
+            print('[FAIL] 找不到文件: %s' % p)
+            return 2
+
+    doc = json.load(io.open(a.anchors, encoding='utf-8'))
+    if doc.get('schema') != 'sr.anchors/2':
+        print('[FAIL] anchors schema 不是 sr.anchors/2: %r' % doc.get('schema'))
+        return 1
+    items = doc.get('anchors') or []
+    dump = sem_load_lines(a.dump)
+    cache = {os.path.abspath(a.dump): dump}
+
+    fails, warns, seen, per_domain, covered = [], [], {}, {}, set()
+    for it in items:
+        aid = it.get('id', '?')
+        miss = [k for k in SEM_REQUIRED if not str(it.get(k, '')).strip()]
+        if it.get('kind') == 'scene':  # 场景名没有所属类型
+            miss = [m for m in miss if m != 'type']
+        if miss:
+            fails.append('%s 缺字段: %s' % (aid, ','.join(miss)))
+            continue
+        if aid in seen:
+            fails.append('%s id 重复' % aid)
+        seen[aid] = 1
+        dom, kind, typ, member = it['domain'], it['kind'], it['type'], it['member']
+        if dom not in SEM_DOMAINS:
+            fails.append('%s 未知 domain: %s' % (aid, dom))
+        covered.add((sem_classify(kind), typ, member))
+        want = str(it['snippet']).strip()
+        if sha(want) != it['sha256']:
+            fails.append('%s sha256 与 snippet 不自洽（数据被手改？）' % aid)
+            continue
+        src = it['path']
+        if it.get('source') == 'game':
+            path = os.path.abspath(a.dump)
+        else:
+            path = src if os.path.isabs(src) else os.path.join(ROOT, src)
+        if path not in cache:
+            if not os.path.exists(path):
+                fails.append('%s 找不到锚点文件: %s' % (aid, src))
+                continue
+            cache[path] = sem_load_lines(path)
+        lines = cache[path]
+        ln = int(it['line'])
+        if 1 <= ln <= len(lines) and lines[ln - 1].strip() == want:
+            per_domain[dom] = per_domain.get(dom, 0) + 1
+            if a.list:
+                print('  %-4s %-10s %-18s L%-7d %s' % (aid, dom, typ, ln, it['semantic'][:40]))
+            continue
+        # 行号漂移：邻近区间同名语句仍在 → 黄
+        lo, hi = max(0, ln - 1 - SEM_WINDOW), min(len(lines), ln - 1 + SEM_WINDOW)
+        hit = [i + 1 for i in range(lo, hi) if lines[i].strip() == want]
+        if hit:
+            warns.append('%s 行号漂移 L%d → 现位于 %s' % (aid, ln, ','.join(str(h) for h in hit[:3])))
+            per_domain[dom] = per_domain.get(dom, 0) + 1
+            if a.list:
+                print('  %-4s %-10s %-18s L%-7d [黄] %s' % (aid, dom, typ, hit[0], it['semantic'][:40]))
+            continue
+        fails.append('%s 语义已变（整份 %s 中都找不到该语句）\n    L%d want: %s\n    got : %s'
+                     % (aid, src, ln, want, (lines[ln - 1].strip() if 1 <= ln <= len(lines) else '<越界>')))
+
+    missing = []
+    if not a.no_coverage:
+        keys, _ = sem_universe_keys(a.fingerprint)
+        missing = sorted(k for k in keys if k not in covered)
+
+    print('== 语义锚点守卫 (sr.anchors/2) ==')
+    print('  锚点: %d 条（%s）' % (len(items), a.anchors))
+    print('  域  : %s' % (' '.join('%s=%d' % (k, per_domain[k]) for k in sorted(per_domain)) or '无'))
+    if not a.no_coverage:
+        print('  覆盖率: %d/%d 唯一绑定' % (len(keys) - len(missing), len(keys)))
+        if missing:
+            for k in missing[:10]:
+                print('  [FAIL] 缺锚点: %s %s.%s' % k)
+            if len(missing) > 10:
+                print('  [FAIL] …… 另有 %d 条' % (len(missing) - 10))
+    for w in warns[:20]:
+        print('  [WARN] ' + w)
+    if len(warns) > 20:
+        print('  [WARN] …… 另有 %d 条漂移' % (len(warns) - 20))
+    for f in fails[:20]:
+        print('  [FAIL] ' + f)
+    if fails or missing:
+        print('== FAIL %d%s ==' % (len(fails), (' + 覆盖率缺口 %d' % len(missing)) if missing else ''))
+        return 1
+    print('== PASS %d / WARN %d / FAIL 0 ==' % (len(items), len(warns)))
+    return 0
+
+
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'all'
-    table = {'seed': seed_main, 'describe': describe_main, 'build': main,
-             'render': render_main, 'all': run_all}
+    rest = sys.argv[2:]
+    table = {'seed': lambda: seed_main(), 'describe': lambda: describe_main(),
+             'build': lambda: main(), 'render': lambda: render_main(), 'all': run_all,
+             'check': lambda: sem_main(rest)}
     if cmd not in table:
-        print('用法: build_anchors.py [seed|describe|build|render|all]')
+        print('用法: build_anchors.py [seed|describe|build|render|all|check]')
         sys.exit(2)
     sys.exit(table[cmd]())
 

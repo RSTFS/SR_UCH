@@ -559,17 +559,14 @@ def C():
         ids = [x.get('id') for x in smoke['steps'] if isinstance(x, dict)]
         if ids != ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7']:
             bad.append('步骤序列异常: %s' % ids)
-        gp = GENDIR + '/health.golden.json'
-        if not exists(gp):
-            bad.append('golden 缺失')
-        else:
-            g = js(gp)
-            if not g.get('expect') or not isinstance(g['expect'], dict):
-                bad.append('golden expect 为空')
-            elif set(g['expect']) != {'features_declared', 'groups_declared',
-                                      'reflection_unique_keys', 'contract'}:
-                bad.append('golden expect 键集合漂移')
-        return (not bad, ', '.join(bad) or '7 步序列 + golden expect 齐备')
+        # 期望自检值就在 smoke.generated.json 的 expect 段（不再单独维护 health.golden.json）。
+        g = smoke.get('expect')
+        if not g or not isinstance(g, dict):
+            bad.append('expect 为空')
+        elif set(g) != {'features_declared', 'groups_declared',
+                        'reflection_unique_keys', 'contract'}:
+            bad.append('expect 键集合漂移')
+        return (not bad, ', '.join(bad) or '7 步序列 + 期望自检值齐备')
     add('SMOKE-001', '全链路 smoke 步骤序列与 golden 齐备', _smoke001)
 
     # --- 退役 / 自洽 ---
@@ -595,8 +592,8 @@ def C():
         return (not bad, ', '.join(bad) or 'schema / seal / 生成物哈希 / CHK ID 集合齐备')
     add('MANIFEST-001', 'verify.manifest.json 自洽', _manifest001)
     def _sem001():
-        # 语义锚点守卫：独立实现（tools/check_semantics.py），此处只做路由与结论汇总。
-        r = subprocess.run([sys.executable, 'tools/check_semantics.py'], cwd=ROOT,
+        # 语义锚点守卫：实现在 tools/build_anchors.py check，此处只做路由与结论汇总。
+        r = subprocess.run([sys.executable, 'tools/build_anchors.py', 'check'], cwd=ROOT,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
                            env=dict(os.environ, PYTHONIOENCODING='utf-8'))
         out = r.stdout.decode('utf-8', 'replace') if isinstance(r.stdout, bytes) else r.stdout
@@ -638,7 +635,7 @@ def C():
     def _perf002():
         rc, line = _perf_rule('004')
         return (rc == 0, line)
-    add('PERF-002', '预算常量与 docs/PERF.md 阈值表一致', _perf002)
+    add('PERF-002', '预算常量与 docs/REPORTS.md 阈值表一致', _perf002)
 
     def _perf003():
         p = os.path.join(ROOT, 'build', 'specs', 'perf', 'report.json')
@@ -821,7 +818,7 @@ def C():
         # 全量功能审查：28 行结论齐备 + 四条 P1 修复契约仍在位。
         p = 'build/specs/audit/features.json'
         if not exists(p):
-            return (False, '缺审查表：先跑 python tools/audit_features.py --write')
+            return (False, '缺审查表：先跑 python tools/release_evidence.py audit --write')
         try:
             d = js(p)
         except Exception as e:
@@ -906,7 +903,7 @@ def C():
 
     def _mode001():
         # 页面 × 模式矩阵；页数与格数由 ui.pages.json / 模式列表派生，重算必须与声明一致。
-        r = subprocess.run([sys.executable, 'tools/build_mode_matrix.py'], cwd=ROOT,
+        r = subprocess.run([sys.executable, 'tools/check_uimodel.py', '--modes'], cwd=ROOT,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120,
                            env=dict(os.environ, PYTHONIOENCODING='utf-8'))
         out = r.stdout.decode('utf-8', 'replace') if isinstance(r.stdout, bytes) else r.stdout
@@ -942,9 +939,10 @@ def C():
 
     def _doc006():
         s = io.open('docs/INDEX.md', encoding='utf-8-sig').read()
-        want = ['SEMANTICS.md', 'PERF.md', 'MODES.md', 'RUNTIME_EVIDENCE.md']
+        # 三份报告已并进 REPORTS.md 的一节，入口按“文档 + 节次”核对。
+        want = ['SEMANTICS.md', 'docs/REPORTS.md', '第 1 节', '第 2 节', '第 3 节']
         miss = [w for w in want if w not in s]
-        return (not miss, 'INDEX 登记 4 份子文档' if not miss else '缺入口: %s' % miss)
+        return (not miss, 'INDEX 登记语义手册与报告三节' if not miss else '缺入口: %s' % miss)
     add('DOC-006', 'INDEX 列出语义/性能/矩阵/运行时入口', _doc006)
 
     def _doc007():
@@ -1821,7 +1819,6 @@ MAT_BASELINES = [
     'build/specs/generated/ratchets.json',
     'build/specs/generated/health.schema.json',
     'build/specs/generated/selftest.expected.json',
-    'build/specs/generated/removal-plan.json',
     'SR_UCH/Contracts/Generated/NetMessages.g.cs',
     'SR_UCH/Contracts/Generated/SrBuildGraph.g.cs',
     'SR_UCH/Contracts/Generated/SrStateMap.g.cs',
@@ -2113,6 +2110,73 @@ def status_block_text():
     ])
 
 
+def reports_text():
+    """docs/REPORTS.md：页面矩阵 / 性能阈值 / 运行时证据三份报告并成一份，全部由 JSON 渲染。"""
+    L = ['<!-- generated:uch.py docs -->', '# SR_UCH 报告（矩阵 / 阈值 / 证据）', '',
+         '由 `python3 tools/uch.py docs` 生成，三节都来自 JSON，勿手改。', '']
+
+    # ---- 1. 页面 × 模式矩阵 ----
+    mm = js('build/specs/ui.modes.json')
+    modes = list(mm.get('modes') or [])
+    cnt = mm.get('counts') or {}
+    L += ['## 1. 页面 × 模式矩阵', '',
+          '口径：`可用` = 该页所属功能在本模式生效；`禁用·有提示` = 模式限制且页内有提示（不存在“按了没反应”）。',
+          '数据源 `build/specs/ui.modes.json`（%d 页 × %d 模式 = %d 格），重算对账由 `tools/check_uimodel.py --modes` 做。'
+          % (int(mm.get('page_count') or 0), len(modes), int(mm.get('cell_count') or 0)), '',
+          '| 页面 | ' + ' | '.join(modes) + ' |',
+          '|---' * (len(modes) + 1) + '|']
+    order, by = [], {}
+    for c in mm.get('cells') or []:
+        pg = c.get('page')
+        if pg not in by:
+            by[pg] = {}
+            order.append(pg)
+        by[pg][c.get('mode')] = c.get('state')
+    for pg in order:
+        row = []
+        for mo in modes:
+            st = by.get(pg, {}).get(mo)
+            row.append('可用' if st == 'available' else
+                       ('禁用·有提示' if st == 'disabled' else
+                        ('禁用·无提示' if st == 'silent' else (st or '?'))))
+        L.append('| ' + str(pg) + ' | ' + ' | '.join(row) + ' |')
+    L += ['', '统计：可用 %d / 禁用 %d / 无提示 %d。' % (
+        int(cnt.get('available') or 0), int(cnt.get('disabled') or 0),
+        int(cnt.get('silent') or 0)), '']
+
+    # ---- 2. 性能阈值 ----
+    tp = 'build/specs/perf/thresholds.json'
+    th = js(tp) if exists(tp) else {'values': []}
+    L += ['## 2. 性能阈值与预算', '',
+          '唯一声明是 `build/specs/perf/thresholds.json`；`tools/check_perf.py` 把它与 `SR.Hooks.cs` 常量逐值对账（`PERF-004`）。',
+          '改阈值必须同时改声明和代码，否则门禁判红。', '',
+          '| 常量 | 值 | 含义 |', '|---|---|---|']
+    for v in th.get('values') or []:
+        L.append('| `%s` | %s | %s |' % (v.get('name'), v.get('value'), v.get('meaning')))
+    L += ['']
+
+    # ---- 3. 运行时证据 ----
+    ep = 'build/specs/release/evidence_plan.json'
+    cases = (js(ep).get('cases') if exists(ep) else None) or []
+    ev = js('build/specs/release/evidence.json') if exists('build/specs/release/evidence.json') else {}
+    recs = {r.get('case'): r for r in (ev.get('cases') or [])}
+    okn = sum(1 for r in recs.values() if r.get('result') == 'PASS')
+    L += ['## 3. 运行时证据 R1–R8', '',
+          '状态：**%d / %d PASS**。`AUDIT-002` 只认有日志、截图、检查项且绑定当前发布哈希的 `PASS`；'
+          '`BLOCKED` 不会被推断成通过。采集与收口用 `python tools/release_evidence.py evidence --help`。'
+          % (okn, len(cases)), '',
+          '| 用例 | 功能 | 通过条件 | 当前 |', '|---|---|---|---|']
+    for c in cases:
+        expect = c.get('expect') or []
+        rec = recs.get(c.get('id')) or {}
+        L.append('| %s | %s | %s | %s |' % (
+            c.get('id'), c.get('name'), expect[0] if expect else '-',
+            rec.get('result') or 'BLOCKED'))
+    L += ['', '详细步骤见 `build/specs/release/evidence_plan.json`；'
+          '`python tools/release_evidence.py evidence --list` 可逐条打印。', '']
+    return '\n'.join(L)
+
+
 def docs_text():
     """INDEX.md 全文的唯一构造实现：cmd_docs 写回、DOC-001 守卫逐字比对都用它。"""
     mm = js('build/specs/ui.modes.json')
@@ -2124,6 +2188,14 @@ def docs_text():
          '数值来自 `build/specs/generated/facts.generated.json`。', '',
          status_block_text(), '',
          '## 结构：一个入口 / 一个引擎 / 一份规则', '',
+         '```',
+         '  MainPlugin / Features/*        功能实现（只经 SRApi 碰游戏）',
+         '        │ 只依赖',
+         '  SR_UCH/Contracts/*            契约层：SRApi、页面模型、健康快照',
+         '        │ 只依赖',
+         '  Pure/*                        纯函数层：判定、门控、构建三态（无 Unity、可断言）',
+         '```', '',
+         '依赖只能向下。`tools/check_architecture.py` 逐文件核方向，反向引用即红（ARCH-001）。', '',
          '- 唯一声明：`build/specs/features.spec.json`（schema 3，旧版直接拒绝）',
          '- 唯一入口：`tools/uch.py`（verify / gen / doctor / smoke / add / remove / docs …）',
          '- 维护入口：`tools/maintain.py`（status / verify / release / evidence）',
@@ -2131,9 +2203,9 @@ def docs_text():
          '- 唯一规则：`tools/uch_rules.py`（%d 条机械守卫，`uch.py rules --suite all`）' % len(uch_rules.RULES),
          '- 独立守卫：`tools/check_architecture.py`（分层）、`tools/check_uimodel.py`（页面）',
          '- 语义手册：`docs/SEMANTICS.md`（`tools/build_anchors.py render` 生成；绑定 × 源码锚点 × 语义契约 × 失效降级）',
-         '- 性能阈值：`docs/PERF.md`（预算/档位/告警/验收目标；`tools/check_perf.py` 逐值对账）',
-         '- 页面矩阵：`docs/MODES.md`（%d 页 × %d 模式 = %d 格；`tools/build_mode_matrix.py` 重算对账）' % (page_count, mode_count, cell_count),
-         '- 运行时证据：`docs/RUNTIME_EVIDENCE.md`（R1–R8 日志/截图/检查项；`AUDIT-002` 逐哈希校验）',
+         '- 性能阈值：`docs/REPORTS.md` 第 2 节（声明 `build/specs/perf/thresholds.json`；`tools/check_perf.py` 逐值对账）',
+         '- 页面矩阵：`docs/REPORTS.md` 第 1 节（%d 页 × %d 模式 = %d 格；`tools/check_uimodel.py --modes` 重算对账）' % (page_count, mode_count, cell_count),
+         '- 运行时证据：`docs/REPORTS.md` 第 3 节（R1–R8 日志/截图/检查项；`AUDIT-002` 逐哈希校验）',
          '- 构建：`build/build.ps1`（rsp 单链）、`build/run-tests.ps1`（真实程序集测试）',
          '- 派生物：`build/rsp/`、`build/specs/generated/`、`*.g.cs` 由 `uch.py gen` 重算，勿手改', '',
          '## 日常命令', '', '```',
@@ -2162,19 +2234,23 @@ def docs_text():
 
 
 def cmd_docs():
-    """唯一文档入口：所有维护信息收在一份 INDEX.md（由本命令生成，勿手改）。"""
+    """唯一文档入口：维护手册 + 三份报告，共两份生成文档（另一份 SEMANTICS.md 由 build_anchors 出）。"""
     wr('docs/INDEX.md', docs_text())
-    print('[docs] docs/INDEX.md 已生成（唯一文档入口）')
+    wr('docs/REPORTS.md', reports_text())
+    print('[docs] docs/INDEX.md + docs/REPORTS.md 已生成（报告合成一份）')
     return 0
 
 def cmd_add_remove(name, remove=False):
     """加功能：生成骨架 + 打印声明片段；删功能：列出残渣清单（真删仍需人工）。"""
     if remove:
-        plan = GENDIR + '/removal-plan.json'
+        # 残渣清单按仓库实际布局现算，不再读一份手写的 generated 文件（那份文件没人派生、只会过期）。
         print('== 删除 %s：残渣清单 ==' % name)
-        if exists(plan):
-            for x in js(plan).get('items', [])[:40]:
-                print('  -', x if isinstance(x, str) else json.dumps(x, ensure_ascii=False))
+        for hint in ('Features/%s*.cs（实现与拆分文件）' % name,
+                     'build/specs/features.spec.json 里的 features 条目与 group 引用',
+                     'tests/PureTests.cs 与 tools/uch_rules.py 里引用该 id 的断言',
+                     'README*.md 的功能清单与 cfg 里遗留的 section',
+                     'docs/SEMANTICS.md（跑 tools/build_anchors.py render 重生成）'):
+            print('  - ' + hint)
         print('手工删除后跑: python3 tools/uch.py gen && python3 tools/uch.py verify --strict')
         return 0
     if not re.match(r'^[A-Za-z][A-Za-z0-9]*$', name):

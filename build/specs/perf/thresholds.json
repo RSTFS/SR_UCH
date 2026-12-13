@@ -1,0 +1,41 @@
+{
+  "schema": "sr.perf.thresholds/1",
+  "note": "性能阈值唯一声明：SR.Hooks.cs 的常量与这里逐值一致（PERF-004 对账）；docs/REPORTS.md 的阈值表由本文件渲染，不再手写。",
+  "values": [
+    {
+      "name": "TickBudgetMs",
+      "value": 1.0,
+      "meaning": "每帧软预算（ms）"
+    },
+    {
+      "name": "Tier1Factor",
+      "value": 1.5,
+      "meaning": "压力 > 1.5 倍 → 非输入钩子降到 30Hz"
+    },
+    {
+      "name": "Tier2Factor",
+      "value": 2.0,
+      "meaning": "压力 > 2.0 倍 → 降到 10Hz"
+    },
+    {
+      "name": "UpgradeFactor",
+      "value": 0.8,
+      "meaning": "压力 < 0.8 倍才回升（防抖）"
+    },
+    {
+      "name": "TierSwitchFrames",
+      "value": 20,
+      "meaning": "两次换档最小间隔（帧）"
+    },
+    {
+      "name": "TickWarnMs",
+      "value": 0.30,
+      "meaning": "单次耗时超此值告警（每钩 10 秒最多一条，仅 ≥30Hz 钩子）"
+    },
+    {
+      "name": "TickBadMs",
+      "value": 1.00,
+      "meaning": "摘要里标 !! 的不可接受线"
+    }
+  ]
+}

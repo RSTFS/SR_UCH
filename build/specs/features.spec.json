@@ -720,14 +720,12 @@
     },
     "required_generated": [
       "architecture.generated.json",
-      "artifacts.manifest.json",
       "compile.targets",
       "contract-fingerprint.json",
       "facts.generated.json",
       "health.schema.json",
       "ratchets.json",
       "references.props",
-      "removal-plan.json",
       "selftest.expected.json",
       "sources.manifest.json",
       "ui-model.generated.json",
@@ -735,7 +733,6 @@
       "checks.generated.json",
       "error-sites.generated.json",
       "ui-shadow.generated.json",
-      "health.golden.json",
       "smoke.generated.json",
       "ship.checklist.json"
     ],
@@ -831,7 +828,6 @@
         "build/specs/generated/ratchets.json",
         "build/specs/generated/health.schema.json",
         "build/specs/generated/selftest.expected.json",
-        "build/specs/generated/removal-plan.json",
         "SR_UCH/Contracts/Generated/NetMessages.g.cs",
         "SR_UCH/Contracts/Generated/SrBuildGraph.g.cs",
         "SR_UCH/Contracts/Generated/SrStateMap.g.cs"

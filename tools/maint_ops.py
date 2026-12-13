@@ -80,18 +80,18 @@ IMPACT = {
     'MANIFEST-001': _i([GENDIR + '/verify.manifest.json']),
     'CATCH-001': _i(['SR_UCH/', 'Features/', 'Pure/', 'MainPlugin.cs']),
     # 语义锚点：守卫实现 + 数据源 + 派生链
-    'SEM-001': _i(['tools/check_semantics.py', 'tools/build_anchors.py',
+    'SEM-001': _i(['tools/build_anchors.py', 'build/specs/semantics/anchors.json',
                    'build/specs/semantics/', 'docs/SEMANTICS.md'],
                   ['CTR-001']),
     'RUNTIME-002': _i(['tools/collect_runtime.py', 'build/specs/runtime/'], ['SEM-001']),
     # 性能：守卫实现 + 阈值文档 + 报告与基线
     'PERF-001': _i(['tools/check_perf.py', 'SR.Hooks.cs', 'Features/'], ['RUNTIME-002']),
-    'PERF-002': _i(['tools/check_perf.py', 'SR.Hooks.cs', 'docs/PERF.md']),
+    'PERF-002': _i(['tools/check_perf.py', 'SR.Hooks.cs', 'build/specs/perf/thresholds.json']),
     'PERF-003': _i(['tools/check_perf.py', 'build/specs/perf/report.json'], ['PERF-001']),
-    'PERF-004': _i(['tools/check_perf.py', 'docs/PERF.md'], ['PERF-003']),
+    'PERF-004': _i(['tools/check_perf.py', 'build/specs/perf/thresholds.json', 'docs/REPORTS.md'], ['PERF-003']),
     'PERF-005': _i(['tools/check_perf.py', 'build/specs/perf/'], ['PERF-004']),
     # 全量功能审查：审查表 + 四条 P1 修复契约
-    'AUDIT-001': _i(['tools/audit_features.py', 'build/specs/audit/features.json', 'Features/'], ['HYG-003']),
+    'AUDIT-001': _i(['tools/release_evidence.py', 'build/specs/audit/features.json', 'Features/'], ['HYG-003']),
     # 运行证据包：R1–R8 日志/截图/检查项/发布哈希；PASS 不能伪造
     'AUDIT-002': _i(['tools/release_evidence.py',
                      'build/specs/release/evidence_plan.json', 'build/specs/release/evidence.json',
@@ -108,7 +108,7 @@ IMPACT = {
                     'Features/PartyGlow.cs', 'Features/DestroyBlocks.cs',
                     'Features/Level.PartyBox.cs'], ['RISK-001']),
     # 页面 × 模式矩阵（D5）
-    'MODE-001': _i(['tools/build_mode_matrix.py', 'build/specs/ui.modes.json', 'docs/MODES.md'],
+    'MODE-001': _i(['tools/check_uimodel.py', 'build/specs/ui.modes.json', 'docs/REPORTS.md'],
                    ['UI-001', 'UI-002']),
     # 文档 / 卫生 / 发布 / 矩阵结构 / 运行时 / 工具链（第三期）
     'DOC-004': _i(['docs/'], ['DOC-001']),
@@ -125,7 +125,7 @@ IMPACT = {
                    'build/specs/release/readiness.json', 'build/specs/release/evidence.json',
                    '../artifacts/release_readiness.md', 'build/specs/audit/runtime_regression.json'],
                   ['REL-003', 'AUDIT-001', 'AUDIT-002', 'RISK-002']),
-    'MAT-001': _i(['tools/build_mode_matrix.py', 'build/specs/ui.modes.json'], ['MODE-001']),
+    'MAT-001': _i(['tools/check_uimodel.py', 'build/specs/ui.modes.json'], ['MODE-001']),
     'MAT-002': _i(['build/specs/ui.modes.json'], ['MAT-001']),
     'MAT-003': _i(['build/specs/ui.modes.json', 'build/specs/ui.pages.json'], ['MAT-001']),
     'MAT-004': _i(['build/specs/ui.modes.json'], ['MAT-001']),
@@ -318,12 +318,12 @@ def replay(selftest_only=False):
             n += 1
         print('[replay] headless trace: %d/%d 页通过' % (n, len(pages)))
     exp = js(GENDIR + '/selftest.expected.json')
-    golden = js(GENDIR + '/health.golden.json')
-    for k, want in golden['expect'].items():
+    golden = (js(GENDIR + '/smoke.generated.json') or {}).get('expect') or {}
+    for k, want in golden.items():
         got = exp.get(k)
         if got != want:
             fails.append('golden selftest %s: %s != %s' % (k, got, want))
-    print('[replay] golden selftest: %d 项比对' % len(golden['expect']))
+    print('[replay] golden selftest: %d 项比对' % len(golden))
     if fails:
         for f in fails[:20]:
             print('  [FAIL] ' + f)
