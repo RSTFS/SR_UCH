@@ -67,7 +67,7 @@ IMPACT = {
     'UI-002': _i(['build/specs/ui.pages.json', GENDIR + '/ui-model.generated.json']),
     'UI-003': _i([GENDIR + '/ui-model.generated.json']),
     'DOC-001': _i(['docs/', 'tools/uch.py']),
-    'DOC-002': _i(['docs/STATUS.md', GENDIR + '/facts.generated.json']),
+    'DOC-002': _i(['docs/INDEX.md', GENDIR + '/facts.generated.json']),
     'DOC-003': _i(['README.md', 'README.zh-CN.md']),
     'HEALTH-001': _i(['SR_UCH/Contracts/HealthSnapshot.cs', GENDIR + '/health.schema.json', GENDIR + '/facts.generated.json']),
     'CONTRACT-001': _i(['SR_UCH/', 'Features/', 'MainPlugin.cs', GENDIR + '/selftest.expected.json', SPEC]),
@@ -79,6 +79,62 @@ IMPACT = {
     'LEGACY-001': _i(['build/', SPEC]),
     'MANIFEST-001': _i([GENDIR + '/verify.manifest.json']),
     'CATCH-001': _i(['SR_UCH/', 'Features/', 'Pure/', 'MainPlugin.cs']),
+    # 语义锚点：守卫实现 + 数据源 + 派生链
+    'SEM-001': _i(['tools/check_semantics.py', 'tools/build_anchors.py',
+                   'build/specs/semantics/', 'docs/SEMANTICS.md'],
+                  ['CTR-001']),
+    'RUNTIME-002': _i(['tools/collect_runtime.py', 'build/specs/runtime/'], ['SEM-001']),
+    # 性能：守卫实现 + 阈值文档 + 报告与基线
+    'PERF-001': _i(['tools/check_perf.py', 'SR.Hooks.cs', 'Features/'], ['RUNTIME-002']),
+    'PERF-002': _i(['tools/check_perf.py', 'SR.Hooks.cs', 'docs/PERF.md']),
+    'PERF-003': _i(['tools/check_perf.py', 'build/specs/perf/report.json'], ['PERF-001']),
+    'PERF-004': _i(['tools/check_perf.py', 'docs/PERF.md'], ['PERF-003']),
+    'PERF-005': _i(['tools/check_perf.py', 'build/specs/perf/'], ['PERF-004']),
+    # 全量功能审查：审查表 + 四条 P1 修复契约
+    'AUDIT-001': _i(['tools/audit_features.py', 'build/specs/audit/features.json', 'Features/'], ['HYG-003']),
+    # 运行证据包：R1–R8 日志/截图/检查项/发布哈希；PASS 不能伪造
+    'AUDIT-002': _i(['tools/release_evidence.py',
+                     'build/specs/release/evidence_plan.json', 'build/specs/release/evidence.json',
+                     'build/specs/release/evidence/', 'build/specs/audit/runtime_regression.json'],
+                    ['AUDIT-001']),
+    # 高风险不变量：5 行表 + 纯规则 + 源码调用点
+    'RISK-001': _i(['build/specs/audit/risk_invariants.json', 'Features/Experiments.Misc.cs',
+                    'Features/Experiments.LevelBounds.cs', 'Features/Level.PartyBox.cs',
+                    'Features/DestroyBlocks.cs', 'Features/Online.Watchdog.cs'], ['AUDIT-001']),
+    # 高风险事件序列：离线模型 + 随机顺序 + 默认关闭值
+    'RISK-002': _i(['build/specs/audit/risk_sequences.json', 'tests/RiskSequenceModel.cs',
+                    'tests/PureTests.cs', 'Features/Experiments.Misc.cs',
+                    'Features/Experiments.LevelBounds.cs', 'Features/Level.AutoPartyItem.cs',
+                    'Features/PartyGlow.cs', 'Features/DestroyBlocks.cs',
+                    'Features/Level.PartyBox.cs'], ['RISK-001']),
+    # 页面 × 模式矩阵（D5）
+    'MODE-001': _i(['tools/build_mode_matrix.py', 'build/specs/ui.modes.json', 'docs/MODES.md'],
+                   ['UI-001', 'UI-002']),
+    # 文档 / 卫生 / 发布 / 矩阵结构 / 运行时 / 工具链（第三期）
+    'DOC-004': _i(['docs/'], ['DOC-001']),
+    'DOC-005': _i(['docs/'], ['DOC-001']),
+    'DOC-006': _i(['docs/INDEX.md', 'docs/'], ['DOC-001']),
+    'DOC-007': _i(['docs/'], ['DOC-004']),
+    'HYG-001': _i(['SR_UCH/', 'Features/', 'Pure/'], ['SRC-001']),
+    'HYG-002': _i(['SR_UCH/', 'Features/', 'Pure/'], ['HYG-001']),
+    'HYG-003': _i(['SR.Hooks.cs', 'Features/'], ['HYG-002']),
+    'REL-001': _i(['../build.ps1'], ['CI-001']),
+    'REL-002': _i(['../build.ps1'], ['REL-001']),
+    'REL-003': _i(['../build.ps1'], ['REL-002']),
+    'REL-004': _i(['tools/release_evidence.py',
+                   'build/specs/release/readiness.json', 'build/specs/release/evidence.json',
+                   '../artifacts/release_readiness.md', 'build/specs/audit/runtime_regression.json'],
+                  ['REL-003', 'AUDIT-001', 'AUDIT-002', 'RISK-002']),
+    'MAT-001': _i(['tools/build_mode_matrix.py', 'build/specs/ui.modes.json'], ['MODE-001']),
+    'MAT-002': _i(['build/specs/ui.modes.json'], ['MAT-001']),
+    'MAT-003': _i(['build/specs/ui.modes.json', 'build/specs/ui.pages.json'], ['MAT-001']),
+    'MAT-004': _i(['build/specs/ui.modes.json'], ['MAT-001']),
+    'MAT-005': _i(['build/specs/ui.modes.json'], ['MAT-001']),
+    'RUNTIME-003': _i(['tools/collect_runtime.py'], ['RUNTIME-002']),
+    'RUNTIME-004': _i(['tools/collect_runtime.py'], ['RUNTIME-002']),
+    'RUNTIME-005': _i(['tools/collect_runtime.py'], ['RUNTIME-002']),
+    'TOOL-004': _i(['tools/'], ['TOOL-001']),
+    'EVT-001': _i(['build/specs/generated/health.schema.json', 'SR/MainPlugin.cs'], ['HEALTH-001']),
     # 本轮新增
     'ENGINE-001': _i(['tools/spec_engine.py', GENDIR], ['SPEC-002']),
     'ENGINE-002': _i(['build/build.ps1', 'build/run-tests.ps1', 'tools/spec_engine.py']),
@@ -131,6 +187,12 @@ def _run(args):
         return 2, [str(e)]
 
 
+def _m04_ok():
+    # 页数从 ui.pages.json 派生，新增页面不再要求改这条规则。
+    return (js(GENDIR + '/ui-model.generated.json')['page_count']
+            == len(js('build/specs/ui.pages.json')['pages']))
+
+
 def _checks():
     s = js(SPEC)
     return [
@@ -139,7 +201,7 @@ def _checks():
         ('M02', '生成物归位', all('/Generated/' in p for p in
               [x for x in _all_cs() if x.endswith('.g.cs')]),
          lambda: _fix_generated()),
-        ('M04', '页面模型', js(GENDIR + '/ui-model.generated.json')['page_count'] == 29,
+        ('M04', '页面模型', _m04_ok(),
          lambda: _run([sys.executable, 'tools/check_uimodel.py', '--generate'])[0]),
         ('M05', 'cfg schema 门', s['cfg']['schema'] == 3 and os.path.isfile('SR_UCH/Contracts/SrCfgColumns.cs'),
          lambda: _fix_cfg_schema()),

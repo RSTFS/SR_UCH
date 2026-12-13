@@ -367,8 +367,8 @@ def derive():
         e = tx.find('<!-- generated:facts:end -->')
         if b >= 0 and e > b:
             out[name] = (tx[:b] + block + tx[e + len('<!-- generated:facts:end -->'):], False)
-    # STATUS.md 整份由 facts 派生：表格全字段 + 命令段，杜绝半生成页的数值/命令漂移。
-    out['docs/STATUS.md'] = (status_doc(f), False)
+    # STATUS 不再单独成文：状态块由 uch.py docs 折进 INDEX.md。
+    # 保留 status_doc() 作为历史函数，不再写 docs/STATUS.md。
 
     # ---- 新增：CHK owner 路由表 ----
     try:

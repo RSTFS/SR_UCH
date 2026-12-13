@@ -2,15 +2,40 @@
 # SR_UCH 维护手册
 
 本文件是唯一文档入口，由 `python3 tools/uch.py docs` 生成。
-数值来自 `build/specs/generated/facts.generated.json` 与 `docs/STATUS.md`。
+数值来自 `build/specs/generated/facts.generated.json`。
+
+<!-- generated:status:begin -->
+## 项目事实（自动生成）
+
+| 项 | 值 |
+|---|---|
+| groups | 17 |
+| features | 29 |
+| core_features | 0 |
+| ci_jobs | 3 |
+| loc_ids | 509 |
+| rsp_sources | 134 |
+| reflection_unique | 33 |
+| fingerprint_reflection_entries | 104 |
+| pure_files | 15 |
+| scenes | 2 |
+| net_magics | 4 |
+| health_fields | 21 |
+| fingerprint_hash | 88e2695cb4ae9b4da8e548d4c30d60b2c71fd8861bded265f303b90cd96e7c27 |
+<!-- generated:status:end -->
 
 ## 结构：一个入口 / 一个引擎 / 一份规则
 
 - 唯一声明：`build/specs/features.spec.json`（schema 3，旧版直接拒绝）
 - 唯一入口：`tools/uch.py`（verify / gen / doctor / smoke / add / remove / docs …）
+- 维护入口：`tools/maintain.py`（status / verify / release / evidence）
 - 唯一引擎：`tools/spec_engine.py`（从 spec + 磁盘源码派生全部生成物）
 - 唯一规则：`tools/uch_rules.py`（33 条机械守卫，`uch.py rules --suite all`）
 - 独立守卫：`tools/check_architecture.py`（分层）、`tools/check_uimodel.py`（页面）
+- 语义手册：`docs/SEMANTICS.md`（`tools/build_anchors.py render` 生成；绑定 × 源码锚点 × 语义契约 × 失效降级）
+- 性能阈值：`docs/PERF.md`（预算/档位/告警/验收目标；`tools/check_perf.py` 逐值对账）
+- 页面矩阵：`docs/MODES.md`（30 页 × 4 模式 = 120 格；`tools/build_mode_matrix.py` 重算对账）
+- 运行时证据：`docs/RUNTIME_EVIDENCE.md`（R1–R8 日志/截图/检查项；`AUDIT-002` 逐哈希校验）
 - 构建：`build/build.ps1`（rsp 单链）、`build/run-tests.ps1`（真实程序集测试）
 - 派生物：`build/rsp/`、`build/specs/generated/`、`*.g.cs` 由 `uch.py gen` 重算，勿手改
 

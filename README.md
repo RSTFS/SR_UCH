@@ -41,7 +41,7 @@ block destruction, level tools) only take effect for the host or in offline play
 should be verified with a second player.
 
 <!-- generated:facts:begin 由 tools/spec_engine.py 派生，勿手改 -->
-- 功能分组 16 / 逻辑功能 28 / 核心自描述 0 / 纯函数文件 10
+- 功能分组 17 / 逻辑功能 29 / 核心自描述 0 / 纯函数文件 15
 - CI jobs 3 / 本地化 ID 509 / 本区块由单一引擎派生
 - 契约指纹 88e2695cb4ae… / 反射唯一 key 33
 <!-- generated:facts:end -->

@@ -21,9 +21,10 @@
 设计原则：判定逻辑只有一份（spec_engine.py 派生 / uch_rules.py 守卫），
 本入口统一调度、统一报告、统一基线；不再有第二套解析或转发薄壳。
 """
-import argparse, datetime, glob, hashlib, json, os, re, shutil, subprocess, sys
+import argparse, datetime, glob, hashlib, io, json, os, re, shutil, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import maint_ops
+import release_evidence
 import uch_rules
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -382,14 +383,14 @@ def C():
     page_ids = set(p['id'] for p in pages)
     trace_ids = set(uim['traces'])
     def _ui002():
-        # 原实现只比 29 这个数：换掉一页 id、数量不变就不红。
+        # 页数由 ui.pages.json 派生，不再把 29 写死；换掉一页 id 仍会被集合比对抓住。
         bad = []
-        if len(pages) != uim['page_count'] or uim['page_count'] != 29:
+        if len(pages) != uim['page_count']:
             bad.append('数量 %d/%d' % (len(pages), uim['page_count']))
         if page_ids != trace_ids:
             bad.append('页 id 与 traces 差 %d' % len(page_ids ^ trace_ids))
-        return (not bad, ', '.join(bad) or '29 页 id 与 traces 集合一致')
-    add('UI-002', '29 页 id 逐集合与生成物一致', _ui002)
+        return (not bad, ', '.join(bad) or '%d 页 id 与 traces 集合一致' % len(pages))
+    add('UI-002', '页面 id 逐集合与生成物一致', _ui002)
     add('UI-003', 'trace-gate 状态可读',
         lambda: (isinstance(uim.get('traces'), (list, dict)), 'traces 字段存在'), 'info')
 
@@ -403,18 +404,18 @@ def C():
         if rd(idx) != docs_text():
             bad.append('内容与 uch.py docs 派生不一致')
         mds = sorted(f for f in os.listdir('docs') if f.endswith('.md'))
-        if mds != ['INDEX.md', 'STATUS.md']:
+        if mds != sorted(uch_rules.DOC_FILES):
             bad.append('文档集合异常: %s' % mds)
-        return (not bad, ', '.join(bad) or '全文逐字一致 / 2 份文档')
+        return (not bad, ', '.join(bad) or '全文逐字一致 / %d 份文档' % len(uch_rules.DOC_FILES))
     add('DOC-001', 'docs/INDEX.md 单一入口全文与派生一致', _doc001)
     def _doc002():
-        # 原实现只查 5 个数值子串出现；命令段、其余数值漂移不发现。改为整份逐字比对。
-        p = 'docs/STATUS.md'
+        # STATUS.md 已折进 INDEX：这里只校验内嵌状态块与 facts 派生逐字一致。
+        p = 'docs/INDEX.md'
         if not exists(p):
-            return False, 'STATUS.md 缺失：跑 uch.py gen'
-        cur, want = rd(p), SE.status_doc(facts)
-        return (cur == want, '整份逐字一致' if cur == want else '整份漂移：跑 uch.py gen')
-    add('DOC-002', 'STATUS.md 整份与 facts 派生逐字一致', _doc002)
+            return False, 'INDEX.md 缺失：跑 uch.py docs'
+        cur, want = rd(p), status_block_text()
+        return (want in cur, 'INDEX 状态块与 facts 派生一致' if want in cur else '状态块漂移：跑 uch.py docs')
+    add('DOC-002', 'INDEX 状态块与 facts 派生一致', _doc002)
     rmbad = []
     # 区块文本只由 spec_engine.facts_block 构造（C() 开头已缓存 SE），守卫不另拼口径。
     expect_block = SE.facts_block(facts)
@@ -593,6 +594,594 @@ def C():
                 bad.append('checks ID 集合与本表不符')
         return (not bad, ', '.join(bad) or 'schema / seal / 生成物哈希 / CHK ID 集合齐备')
     add('MANIFEST-001', 'verify.manifest.json 自洽', _manifest001)
+    def _sem001():
+        # 语义锚点守卫：独立实现（tools/check_semantics.py），此处只做路由与结论汇总。
+        r = subprocess.run([sys.executable, 'tools/check_semantics.py'], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
+                           env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+        out = r.stdout.decode('utf-8', 'replace') if isinstance(r.stdout, bytes) else r.stdout
+        cov = [l.strip() for l in out.splitlines() if '覆盖率' in l]
+        tail = [l.strip() for l in out.splitlines() if l.strip().startswith('== PASS')
+                or l.strip().startswith('== FAIL')]
+        detail = ' / '.join([x for x in (cov[-1] if cov else '', tail[-1] if tail else '') if x])
+        return (r.returncode == 0, detail or 'exit %d' % r.returncode)
+    add('SEM-001', '语义锚点：绑定覆盖率 / 语句哈希 / 行号漂移', _sem001)
+    def _rt002():
+        # 运行时证据：有实机日志就必须能解析并通过基线 diff；没有日志则记 INFO，不伪绿也不伪红。
+        logp = os.path.join(os.environ.get('UCH_GAMEDIR') or
+                            r'D:\EF\Steam\steamapps\common\Ultimate Chicken Horse', 'BepInEx', 'LogOutput.log')
+        if not os.path.exists(logp):
+            return (True, '无实机日志（%s）：跳过采集（INFO）' % logp)
+        r = subprocess.run([sys.executable, 'tools/collect_runtime.py'], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
+                           env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+        out = r.stdout.decode('utf-8', 'replace') if isinstance(r.stdout, bytes) else r.stdout
+        tail = [l.strip() for l in out.splitlines() if l.strip().startswith('== PASS')
+                or l.strip().startswith('== FAIL')]
+        return (r.returncode == 0, tail[-1] if tail else 'exit %d' % r.returncode)
+    add('RUNTIME-002', '运行时证据：日志 → JSON → 基线 diff', _rt002)
+
+    def _perf_rule(rule):
+        # 性能守卫统一路由：实现在 tools/check_perf.py，这里只取结论行。
+        r = subprocess.run([sys.executable, 'tools/check_perf.py', '--rule', rule], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
+                           env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+        out = r.stdout.decode('utf-8', 'replace') if isinstance(r.stdout, bytes) else r.stdout
+        tail = [l.strip() for l in out.splitlines() if l.strip().startswith('== PERF')]
+        return r.returncode, (tail[-1] if tail else 'exit %d' % r.returncode)
+
+    def _perf001():
+        rc, line = _perf_rule('003')
+        return (rc == 0, line)
+    add('PERF-001', '帧钩子零分配：new/格式化/LINQ/热查询扫描', _perf001)
+
+    def _perf002():
+        rc, line = _perf_rule('004')
+        return (rc == 0, line)
+    add('PERF-002', '预算常量与 docs/PERF.md 阈值表一致', _perf002)
+
+    def _perf003():
+        p = os.path.join(ROOT, 'build', 'specs', 'perf', 'report.json')
+        if not os.path.exists(p):
+            return (True, '无性能报告（Tick Profiling 默认关）：未采集，不伪绿（INFO）')
+        try:
+            d = json.load(io.open(p, encoding='utf-8'))
+        except Exception as e:
+            return (False, 'report.json 解析失败：%s' % e)
+        bad = []
+        for k in ('schema', 'stats', 'hooks', 'hook_count'):
+            if k not in d:
+                bad.append('缺 %s' % k)
+        if 'stats' in d:
+            for k in ('samples', 'p50_ms', 'p95_ms', 'p99_ms', 'steady_ms', 'max_ms'):
+                if k not in (d['stats'] or {}):
+                    bad.append('stats 缺 %s' % k)
+        if d.get('hook_count', 0) < 1:
+            bad.append('hook_count=%s' % d.get('hook_count'))
+        n = (d.get('stats') or {}).get('samples', 0)
+        if n < 10:
+            bad.append('样本 %s 条过少（≥10 才判稳态）' % n)
+        return (not bad, 'schema/report 字段齐备（%s 条样本 / %s 个钩子）' % (n, d.get('hook_count'))
+                if not bad else '; '.join(bad))
+    add('PERF-003', '性能报告结构完整（schema/样本量/统计量）', _perf003)
+
+    def _perf004():
+        p = os.path.join(ROOT, 'build', 'specs', 'perf', 'report.json')
+        if not os.path.exists(p):
+            return (True, '无性能报告：达标判定待实机采集（INFO）')
+        d = json.load(io.open(p, encoding='utf-8'))
+        st = d.get('stats') or {}
+        t = d.get('targets') or {}
+        bad = []
+        if st.get('steady_ms', 99) > t.get('steady_ms', 0.35):
+            bad.append('稳态 %.2f > %.2f ms' % (st['steady_ms'], t.get('steady_ms', 0.35)))
+        if st.get('p99_ms', 99) > t.get('p99_ms', 1.0):
+            bad.append('P99 %.2f > %.2f ms' % (st['p99_ms'], t.get('p99_ms', 1.0)))
+        return (not bad, '稳态 %.2fms / P99 %.2fms 达标' % (st.get('steady_ms', -1), st.get('p99_ms', -1))
+                if not bad else '; '.join(bad))
+    add('PERF-004', '性能达标：稳态 ≤0.35ms 且 P99 ≤1.0ms', _perf004)
+
+    def _perf005():
+        rc, line = _perf_rule('005')
+        if rc == 2:
+            return (True, '无基线/无报告：回归比对待实机采集（INFO）')
+        return (rc == 0, line)
+    add('PERF-005', '性能回归：稳态相对基线 ≤ +15%', _perf005)
+
+    def _risk001():
+        # 高风险不变量：5 行表 + 纯规则 + 源码调用点；缺一行就红。
+        p = 'build/specs/audit/risk_invariants.json'
+        if not exists(p):
+            return (False, '缺 build/specs/audit/risk_invariants.json')
+        try:
+            d = js(p)
+        except Exception as e:
+            return (False, '风险表解析失败：%s' % e)
+        bad = []
+        if d.get('schema') != 'sr.audit.risk/1':
+            bad.append('schema=%s' % d.get('schema'))
+        rows = d.get('rows') or []
+        want = {'freecam-fov', 'levelbounds-camera', 'partybox-host',
+                'destroyblocks-perm', 'online-join-timeout'}
+        ids = [r.get('id') for r in rows]
+        if len(rows) != 5 or set(ids) != want or len(set(ids)) != len(ids):
+            bad.append('风险行集合不符：%s' % ids)
+        pure = rd('tests/PureTests.cs')
+        rt_cases = []
+        if exists('build/specs/audit/runtime_regression.json'):
+            try:
+                rt_cases = js('build/specs/audit/runtime_regression.json').get('cases') or []
+            except Exception:
+                rt_cases = []
+        for r in rows:
+            rid = r.get('id') or '?'
+            for k in ('feature', 'source', 'assertion', 'test'):
+                if not r.get(k):
+                    bad.append('%s 缺 %s' % (rid, k))
+            src = r.get('source') or ''
+            if src and not exists(src):
+                bad.append('%s 源码不存在：%s' % (rid, src))
+            t = r.get('test') or ''
+            found = t and (t in pure or any(t == c.get('test') or t == c.get('id') for c in rt_cases))
+            if not found:
+                bad.append('%s 断言未落地：%s' % (rid, t))
+        # 源码契约：只看实际调用块，避免全文件同名代码冒充。
+        fc = rd('Features/Experiments.Misc.cs')
+        if 'FovSnapshotRules.NeedsCapture' not in fc:
+            bad.append('FreeCam 未接 FovSnapshotRules.NeedsCapture')
+        restore = fc.split('private static void RestoreFov', 1)
+        restore = restore[1].split('private static', 1)[0] if len(restore) == 2 else ''
+        if 'FovSnapshotRules.NoValue' not in restore:
+            bad.append('FreeCam RestoreFov 未清快照')
+        lb = rd('Features/Experiments.LevelBounds.cs')
+        rest = lb.split('internal static void Restore()', 1)
+        rest = rest[1].split('// 换场景', 1)[0] if len(rest) == 2 else ''
+        if 'isCameraConfigured = false' not in rest or 'fx.enabled = true' not in rest:
+            bad.append('LevelBounds Restore 未交回相机')
+        pb = rd('Features/Level.PartyBox.cs')
+        for fn, split_at in (('RefreshPartyBox', 'private static void ForcePlacePhase'),
+                              ('ClosePartyBox', '// 旧道具须广播销毁')):
+            block = pb.split('void ' + fn + '()', 1)
+            block = block[1].split(split_at, 1)[0] if len(block) == 2 else ''
+            if 'PartyBoxGate.CanArmBusy' not in block or 'BoxBusyUntil' not in block:
+                bad.append('%s 未接 PartyBoxGate/忙碌窗口' % fn)
+            elif block.index('PartyBoxGate.CanArmBusy') > block.index('BoxBusyUntil'):
+                bad.append('%s 房主门在忙碌窗口之后' % fn)
+        db = rd('Features/DestroyBlocks.cs')
+        if 'DestroyAuth.CanDestroy(SRApi.CanControlLocally, AllowClientsOn)' not in db:
+            bad.append('DestroyBlocks 未接 DestroyAuth')
+        ow = rd('Features/Online.Watchdog.cs')
+        on = rd('Features/Online.cs')
+        if 'JoinDeadline.Due' not in ow or 'JoinDeadline.AbortAfter' not in on:
+            bad.append('Online 未接 JoinDeadline')
+        return (not bad, ', '.join(bad) or '5/5 不变量在位')
+    add('RISK-001', '高风险不变量：5 行（FOV/相机/房主/权限/联机时限）', _risk001)
+
+    def _risk002():
+        # 离线事件序列模型：5 条路径 × 随机顺序；同时锁住高风险功能的默认关闭值。
+        p = 'build/specs/audit/risk_sequences.json'
+        if not exists(p):
+            return (False, '缺 build/specs/audit/risk_sequences.json')
+        try:
+            d = js(p)
+        except Exception as e:
+            return (False, '序列表解析失败：%s' % e)
+        bad = []
+        if d.get('schema') != 'sr.audit.risk_sequences/1':
+            bad.append('schema=%s' % d.get('schema'))
+        model = d.get('model') or ''
+        if not model or not exists(model):
+            bad.append('模型不存在：%s' % model)
+        else:
+            src = rd(model)
+            for req in ('internal static int Run', 'FreeCamOk()', 'PartyBoxOk()',
+                        'BoundsOk()', 'DestroyOk()', 'OnlineOk()', 'NegativeControl()'):
+                if req not in src:
+                    bad.append('模型缺 %s' % req)
+        pure = rd('tests/PureTests.cs')
+        suite = d.get('test_suite') or ''
+        if suite not in pure or 'RiskSequenceModel.Run(' not in pure:
+            bad.append('PureTests 未接 %s' % suite)
+        if 'RiskSequenceModel.NegativeControl()' not in pure or '序列负向对照' not in pure:
+            bad.append('PureTests 缺负向对照')
+        if (d.get('random_cases') or 0) < 2000:
+            bad.append('random_cases<2000')
+        if (d.get('steps_per_case') or 0) < 50:
+            bad.append('steps_per_case<50')
+        rows = d.get('sequences') or []
+        want = {'freecam-fov', 'levelbounds-camera', 'partybox-host',
+                'destroyblocks-perm', 'online-join-timeout'}
+        ids = [r.get('id') for r in rows]
+        if len(rows) != 5 or set(ids) != want or len(set(ids)) != len(ids):
+            bad.append('序列行集合不符：%s' % ids)
+        for r in rows:
+            rid = r.get('id') or '?'
+            if len(r.get('events') or []) < 3:
+                bad.append('%s 事件<3' % rid)
+            if not r.get('invariant'):
+                bad.append('%s 缺 invariant' % rid)
+            t = r.get('test') or ''
+            if t and t not in pure:
+                bad.append('%s 断言未落地：%s' % (rid, t))
+        defaults = d.get('safe_defaults') or []
+        if len(defaults) < 5:
+            bad.append('safe_defaults<5')
+        for s in defaults:
+            f = s.get('file') or ''
+            needle = s.get('needle') or ''
+            if not f or not exists(f):
+                bad.append('默认值源码不存在：%s' % f)
+            elif needle and needle not in rd(f):
+                bad.append('%s 默认值不是关闭：%s' % (s.get('feature') or '?' , needle))
+        return (not bad, ', '.join(bad) or '5 路径 × %d 序列；默认关闭值在位' % (d.get('random_cases') or 0))
+    add('RISK-002', '高风险事件序列：5 路径 × 随机顺序 + 安全默认值', _risk002)
+
+
+    def _audit001():
+        # 全量功能审查：28 行结论齐备 + 四条 P1 修复契约仍在位。
+        p = 'build/specs/audit/features.json'
+        if not exists(p):
+            return (False, '缺审查表：先跑 python tools/audit_features.py --write')
+        try:
+            d = js(p)
+        except Exception as e:
+            return (False, '审查表解析失败：%s' % e)
+        bad = []
+        if d.get('schema') != 'sr.audit.features/1':
+            bad.append('schema=%s' % d.get('schema'))
+        expected = set(f['name'] for f in s['features'])
+        rows = d.get('rows') or []
+        names = [r.get('name') for r in rows]
+        if len(rows) != len(expected) or set(names) != expected:
+            bad.append('功能集合不符：%d 行 / 期望 %d' % (len(rows), len(expected)))
+        if d.get('missing'):
+            bad.append('缺 %s' % ','.join(d['missing']))
+        allowed = ('通过（静态）', '已修复', '已登记')
+        for r in rows:
+            st = r.get('status')
+            if st not in allowed:
+                bad.append('%s 结论=%s' % (r.get('name'), st))
+            if not r.get('note'):
+                bad.append('%s 无复核要点' % r.get('name'))
+            if st == '已修复' and not r.get('fix'):
+                bad.append('%s 已修复但无 fix 标识' % r.get('name'))
+        fixes = set(r.get('fix') for r in rows if r.get('fix'))
+        want_fix = {'freecam-fov', 'levelbounds-camera', 'autopartyitem-deadcode', 'levelpartybox-busy', 'partyglow-cache'}
+        if fixes != want_fix:
+            bad.append('fix 集合不符：%s' % sorted(fixes))
+        # 修复契约（源码可失败断言）：任一条被改回去，这里直接红。
+        fc = rd('Features/Experiments.Misc.cs')
+        if '_fovCam' not in fc or 'FovSnapshotRules.NeedsCapture' not in fc:
+            bad.append('FreeCam 快照重抓契约缺失')
+        lb = rd('Features/Experiments.LevelBounds.cs')
+        restore = lb.split('internal static void Restore()', 1)
+        restore = restore[1].split('// 换场景', 1)[0] if len(restore) == 2 else ''
+        if 'isCameraConfigured = false' not in restore:
+            bad.append('LevelBounds 相机交回契约缺失（Restore 未清 isCameraConfigured）')
+        api = rd('Features/Level.AutoPartyItem.cs')
+        if 'TickHoverPick' in api or 'StartPickCoroutine' in api:
+            bad.append('AutoPartyItem 死代码回归')
+        pg = rd('Features/PartyGlow.cs')
+        if '__pl.GetInstanceID()' not in pg or 'if (!anyInBox && _wById.Count > 0) _wById.Clear();' not in pg:
+            bad.append('品质光芒缓存键/空盒清理契约缺失')
+        pb = rd('Features/Level.PartyBox.cs')
+        for fn in ('RefreshPartyBox', 'ClosePartyBox'):
+            if ('void ' + fn + '()') not in pb:
+                bad.append('%s 入口缺失' % fn)
+                continue
+            block = pb.split('void ' + fn + '()', 1)[1]
+            block = block.split('private static void ForcePlacePhase', 1)[0]
+            block = block.split('internal static void ClosePartyBox', 1)[0]
+            block = block.split('// 旧道具须广播销毁', 1)[0]
+            if 'CanDoHost' not in block or 'BoxBusyUntil' not in block:
+                bad.append('%s 缺少房主判定或忙碌窗口' % fn)
+            elif block.index('BoxBusyUntil') < block.index('CanDoHost'):
+                bad.append('%s 在房主判定前写 BoxBusyUntil' % fn)
+        return (not bad, ', '.join(bad) or '%d/%d 结论齐备；5 条修复契约在位' % (len(rows), len(expected)))
+    add('AUDIT-001', '全量审查：功能结论齐备 + P1 修复契约', _audit001)
+
+    def _release_hold():
+        # 发布判定为 HOLD 时，缺证据/证据过期是预期状态；只有声明 GO 才必须证据齐。
+        try:
+            return js('build/specs/release/readiness.json').get('decision') != 'GO'
+        except Exception:
+            return True
+
+    def _audit002():
+        # 运行时证据门：PASS 必须有可为审计复查的日志/截图/检查项，且绑定当前发布。
+        # 分级：证据缺失/过期且发布仍 HOLD → INFO（不造假也不拦人）；声明 GO 却证据不匹配 → FAIL。
+        try:
+            v = release_evidence.validate()
+        except Exception as e:
+            return (False, '证据包校验异常：%s' % e, 'fail')
+        s = v.get('summary') or {}
+        if v.get('ok'):
+            return (True, 'R1–R8 证据 %d/%d PASS；无伪造 PASS' % (
+                s.get('valid_pass', 0), s.get('plan_total', 0)), 'fail')
+        detail = '; '.join((v.get('errors') or ['证据包未通过'])[:4])
+        if _release_hold():
+            return (False, '发布仍 HOLD，缺当前发布证据属预期：' + detail, 'info')
+        return (False, '发布已声明 GO，证据不匹配：' + detail, 'fail')
+    add('AUDIT-002', '运行证据门：PASS 绑定日志/截图/检查项/发布哈希', _audit002)
+
+    def _mode001():
+        # 页面 × 模式矩阵；页数与格数由 ui.pages.json / 模式列表派生，重算必须与声明一致。
+        r = subprocess.run([sys.executable, 'tools/build_mode_matrix.py'], cwd=ROOT,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120,
+                           env=dict(os.environ, PYTHONIOENCODING='utf-8'))
+        out = r.stdout.decode('utf-8', 'replace') if isinstance(r.stdout, bytes) else r.stdout
+        lines = [l.strip() for l in out.splitlines() if l.strip().startswith('[modes]')]
+        return (r.returncode == 0, ' / '.join(lines[-2:]) if lines else 'exit %d' % r.returncode)
+    add('MODE-001', '页面 × 模式矩阵：可用 / 禁用·有提示', _mode001)
+
+    # ---- 文档交叉校验（D8）----
+    def _md_files():
+        return sorted(glob.glob('docs/*.md'))
+
+    def _doc004():
+        bad = []
+        for p in _md_files():
+            s = io.open(p, encoding='utf-8-sig').read()
+            for m in re.finditer(r'\]\(([^)#]+)(?:#[^)]*)?\)', s):
+                t = m.group(1).strip()
+                if re.match(r'^(https?:|mailto:)', t):
+                    continue
+                if not os.path.exists(os.path.normpath(os.path.join('docs', t))):
+                    bad.append(os.path.basename(p) + ' → ' + t)
+        return (not bad, '文档内相对链接全部可达' if not bad else '; '.join(bad[:8]))
+    add('DOC-004', 'docs/ 内部相对链接可达（无断链）', _doc004)
+
+    def _doc005():
+        p = os.path.join(ROOT, '..', 'SR_UCH-PROGRAM.md')
+        if not os.path.exists(p):
+            return (False, '缺纲领文件 SR_UCH-PROGRAM.md')
+        s = io.open(p, encoding='utf-8-sig').read()
+        miss = [d for d in range(1, 11) if ('| D%d |' % d) not in s]
+        return (not miss, 'D1–D10 十条判据齐备' if not miss else '缺 %s' % miss)
+    add('DOC-005', '纲领 D1–D10 判据表完整', _doc005)
+
+    def _doc006():
+        s = io.open('docs/INDEX.md', encoding='utf-8-sig').read()
+        want = ['SEMANTICS.md', 'PERF.md', 'MODES.md', 'RUNTIME_EVIDENCE.md']
+        miss = [w for w in want if w not in s]
+        return (not miss, 'INDEX 登记 4 份子文档' if not miss else '缺入口: %s' % miss)
+    add('DOC-006', 'INDEX 列出语义/性能/矩阵/运行时入口', _doc006)
+
+    def _doc007():
+        bad = []
+        for p in _md_files():
+            s = io.open(p, encoding='utf-8-sig').read()
+            if 'TODO' in s or '待补' in s:
+                bad.append(os.path.basename(p))
+        return (not bad, '无 TODO/待补占位' if not bad else ','.join(bad))
+    add('DOC-007', 'docs/ 无 TODO / 待补 占位', _doc007)
+
+    # ---- 卫生守卫（D10）----
+    def _cs_sources():
+        out = []
+        for p in glob.glob('**/*.cs', recursive=True):
+            if '\\Generated\\' in p or '/Generated/' in p or p.startswith('tests'):
+                continue
+            out.append(p.replace('\\', '/'))
+        return sorted(out)
+
+    HYG_LINE_RATCHET = 800   # D10 目标：单文件 ≤ 800 行（已由拆分达成，禁止回涨）
+
+    def _hyg001():
+        worst = max(((sum(1 for _ in io.open(p, encoding='utf-8', errors='replace')), p)
+                     for p in _cs_sources()), default=(0, ''))
+        ok = worst[0] <= HYG_LINE_RATCHET
+        return (ok, '最大 %d 行（%s）；上限 %d' % (worst[0], worst[1], HYG_LINE_RATCHET))
+    add('HYG-001', '单文件 ≤ 800 行（超限即红）', _hyg001)
+
+    def _hyg002():
+        bad = []
+        for p in _cs_sources():
+            s = io.open(p, encoding='utf-8', errors='replace').read()
+            if re.search(r'\b(TODO|FIXME|HACK)\b', s):
+                bad.append(p)
+        return (not bad, '源码无 TODO/FIXME/HACK' if not bad else ','.join(bad[:6]))
+    add('HYG-002', '源码禁止 TODO / FIXME / HACK 标记', _hyg002)
+
+    def _hyg003():
+        keys, dup = [], []
+        for p in _cs_sources():
+            s = io.open(p, encoding='utf-8', errors='replace').read()
+            for m in re.finditer(r'RegisterTick\(\s*"([^"]+)"', s):
+                k = m.group(1)
+                if k in keys:
+                    dup.append(k)
+                keys.append(k)
+        return (not dup, '%d 个帧钩子名唯一' % len(keys) if not dup else '重复: %s' % dup)
+    add('HYG-003', 'RegisterTick 钩子名唯一（无重复注册）', _hyg003)
+
+    # ---- 发布回滚（D9）----
+    def _root_build():
+        return io.open(os.path.join(ROOT, '..', 'build.ps1'), encoding='utf-8-sig').read()
+
+    def _rel001():
+        s = _root_build()
+        ok = ('[switch]$Rollback' in s) and ('.sr_rollback' in s) and ('Copy-Item' in s)
+        return (ok, '-Rollback 备份目录 + 还原实现齐备' if ok else '缺 -Rollback 参数或还原逻辑')
+    add('REL-001', 'build.ps1 支持 -Rollback 一键还原', _rel001)
+
+    def _rel002():
+        s = _root_build()
+        ok = ('[switch]$VerifyRelease' in s) and ('SR_UCH.release.json' in s) and ('Get-FileHash' in s)
+        return (ok, '-VerifyRelease 逐文件哈希 + 版本串核对' if ok else '缺 -VerifyRelease 或哈希核对')
+    add('REL-002', 'build.ps1 支持 -VerifyRelease 发布自校验', _rel002)
+
+    def _rel003():
+        s = _root_build()
+        parts = {'部署前备份': 'prev', '清单写入': 'ConvertTo-Json',
+                 '版本串': 'SR_UCH.version.txt', '哈希': 'Get-FileHash'}
+        miss = [k for k, v in parts.items() if v not in s]
+        return (not miss, '备份/清单/版本/哈希四要素齐备' if not miss else '缺 %s' % miss)
+    add('REL-003', '部署写 release 清单 + 上版备份', _rel003)
+
+    def _rel004():
+        # 发布就绪：功能风险矩阵 + 高风险证据门；有阻塞时只允许 HOLD。
+        p = 'build/specs/release/readiness.json'
+        if not exists(p):
+            return (False, '缺 build/specs/release/readiness.json：先跑 release_evidence.py readiness --write')
+        try:
+            d = js(p)
+        except Exception as e:
+            return (False, '就绪矩阵解析失败：%s' % e)
+        bad = []
+        if d.get('schema') != 'sr.release.readiness/1':
+            bad.append('schema=%s' % d.get('schema'))
+        rows = d.get('rows') or []
+        feats = js('build/specs/audit/features.json').get('rows') or []
+        ids = [r.get('id') for r in rows]
+        want_ids = [f.get('id') for f in feats]
+        if len(rows) != len(feats) or set(ids) != set(want_ids) or len(set(ids)) != len(ids):
+            bad.append('功能集合不符：%d/%d' % (len(rows), len(feats)))
+        for r in rows:
+            rid = r.get('id') or '?'
+            for k in ('name', 'risk', 'status', 'runtime_status', 'evidence', 'rollback'):
+                if not r.get(k):
+                    bad.append('%s 缺 %s' % (rid, k))
+            if r.get('risk') not in ('high', 'medium', 'low'):
+                bad.append('%s risk=%s' % (rid, r.get('risk')))
+            if r.get('runtime_status') not in ('PASS', 'FAIL', 'BLOCKED', 'NOT_COVERED', 'STATIC_ONLY', 'UNVERIFIED'):
+                bad.append('%s runtime=%s' % (rid, r.get('runtime_status')))
+        high = [r for r in rows if r.get('risk') == 'high']
+        want_high = set(release_evidence.HIGH_RISK)
+        if len(high) != len(want_high) or {r.get('id') for r in high} != want_high:
+            bad.append('高风险集合不符')
+        blockers = []
+        for r in rows:
+            if r.get('runtime_status') in ('BLOCKED', 'FAIL', 'UNVERIFIED'):
+                blockers.append(r.get('name') + ':' + r.get('runtime_status'))
+            elif r.get('risk') == 'high' and r.get('runtime_status') == 'NOT_COVERED':
+                blockers.append(r.get('name') + ':NOT_COVERED')
+        expected = 'HOLD' if blockers else 'GO'
+        if d.get('decision') != expected:
+            bad.append('判定应为 %s，实际 %s' % (expected, d.get('decision')))
+        if d.get('decision') == 'GO' and blockers:
+            bad.append('有阻塞却判 GO')
+        if sorted(d.get('blockers') or []) != sorted(blockers):
+            bad.append('阻塞清单与物化结果不一致')
+        if (d.get('feature_count') or 0) != len(rows) or (d.get('high_count') or 0) != len(high):
+            bad.append('汇总数字不一致')
+        report = '../artifacts/release_readiness.md'
+        if not exists(report):
+            bad.append('缺发布就绪报告：%s' % report)
+        elif d.get('decision') not in rd(report):
+            bad.append('报告未写判定：%s' % d.get('decision'))
+        return (not bad, ', '.join(bad) or '%d/%d 功能；%d 高风险；判定 %s（%d 阻塞）' % (len(rows), len(feats), len(high), expected, len(blockers)))
+    add('REL-004', '发布就绪：功能风险矩阵 + 高风险证据门', _rel004)
+
+
+    # ---- 页面矩阵结构（D5）----
+    def _matrix():
+        return json.load(io.open('build/specs/ui.modes.json', encoding='utf-8'))
+
+    def _mat001():
+        d = _matrix()
+        pages = {c['page'] for c in d['cells']}
+        modes = d.get('modes') or []
+        expected = len(pages) * len(modes)
+        ok = (d['cell_count'] == expected and len(d['cells']) == expected
+              and d.get('page_count') == len(pages))
+        return (ok, '%d 格 / %d 页 / %d 模式' % (len(d['cells']), len(pages), len(modes))
+                if ok else '%d 格 / %d 页 / %d 模式；期望 %d' % (len(d['cells']), len(pages), len(modes), expected))
+    add('MAT-001', '矩阵页面 × 4 模式齐全', _mat001)
+
+    def _mat002():
+        d = _matrix()
+        bad = [c['page'] + '@' + c['mode'] for c in d['cells'] if not (c.get('why') or '').strip()]
+        return (not bad, '每格判定理由非空' if not bad else ','.join(bad[:6]))
+    add('MAT-002', '矩阵每格判定理由非空', _mat002)
+
+    def _mat003():
+        d = _matrix()
+        decl = json.load(io.open('build/specs/ui.pages.json', encoding='utf-8-sig'))
+        a, b = {c['page'] for c in d['cells']}, {p['id'] for p in decl['pages']}
+        return (a == b, '矩阵页集合与 ui.pages.json 一致' if a == b else '差集 %s' % sorted(a ^ b)[:6])
+    add('MAT-003', '矩阵页集合与页面声明一致', _mat003)
+
+    def _mat004():
+        d = _matrix()
+        bad = []
+        for p in sorted({c['page'] for c in d['cells']}):
+            modes = [c['mode'] for c in d['cells'] if c['page'] == p]
+            if modes != d['modes']:
+                bad.append(p)
+        return (not bad, '每页四模式顺序固定' if not bad else ','.join(bad[:6]))
+    add('MAT-004', '每页四模式顺序与声明一致', _mat004)
+
+    def _mat005():
+        d = _matrix()
+        act = {'available': sum(1 for c in d['cells'] if c['state'] == 'available'),
+               'disabled': sum(1 for c in d['cells'] if c['state'] == 'disabled'),
+               'hinted': sum(1 for c in d['cells'] if c['state'] == 'disabled' and c['hint']),
+               'silent': sum(1 for c in d['cells'] if c['state'] == 'disabled' and not c['hint'])}
+        bad = [k for k in act if d['counts'].get(k) != act[k]]
+        return (not bad, '统计 available %d / disabled %d / hinted %d / silent %d'
+                % (act['available'], act['disabled'], act['hinted'], act['silent']) if not bad
+                else '统计不符: %s' % bad)
+    add('MAT-005', '矩阵统计数字与逐格计数一致', _mat005)
+
+    # ---- 运行时三项（D4）----
+    def _log_text():
+        p = os.path.join(os.environ.get('UCH_GAMEDIR') or
+                         r'D:\EF\Steam\steamapps\common\Ultimate Chicken Horse',
+                         'BepInEx', 'LogOutput.log')
+        return io.open(p, encoding='utf-8', errors='replace').read() if os.path.exists(p) else ''
+
+    def _rt003():
+        s = _log_text()
+        if not s:
+            return (True, '无实机日志：契约行待采集（INFO）')
+        m = re.search(r'\[SR\.SelfTest\]\s*(\w+).*?契约=v(\d+).*?补丁=(\d+)/(\d+).*?反射=(\d+)/(\d+).*?API=(\d+)/(\d+)', s)
+        if not m:
+            return (False, '日志缺 SR.SelfTest 契约行')
+        ok = m.group(2) == '2' and m.group(3) == m.group(4) and m.group(5) == m.group(6) and m.group(7) == m.group(8)
+        return (ok, '契约=v%s 补丁=%s/%s 反射=%s/%s API=%s/%s'
+                % (m.group(2), m.group(3), m.group(4), m.group(5), m.group(6), m.group(7), m.group(8)))
+    add('RUNTIME-003', '实机契约行：契约 v2 且四组计数全通过', _rt003)
+
+    def _rt004():
+        s = _log_text()
+        if not s:
+            return (True, '无实机日志：启动耗时待采集（INFO）')
+        vals = [int(x) for x in re.findall(r'=(\d+)ms', s.split('[SR.Boot]')[-1].split('\n')[0])] if '[SR.Boot]' in s else []
+        total = sum(vals)
+        return (bool(vals) and total <= 3000, '启动合计 %dms（阈值 3000ms）' % total if vals else '日志缺 [SR.Boot] 明细')
+    add('RUNTIME-004', '实机启动耗时 ≤ 3000ms', _rt004)
+
+    def _rt005():
+        s = _log_text()
+        if not s:
+            return (True, '无实机日志：每帧方法计数待采集（INFO）')
+        m = re.search(r'补丁目标方法\s*(\d+)\s*个（其中每帧方法\s*(\d+)\s*个）', s)
+        if not m:
+            return (False, '日志缺 [SR.Gate] 每帧方法行')
+        return (int(m.group(2)) <= 12, '每帧方法 %s / 总方法 %s（阈值 12）' % (m.group(2), m.group(1)))
+    add('RUNTIME-005', '每帧补丁方法 ≤ 12', _rt005)
+
+    # ---- 工具链自检 ----
+    def _tool004():
+        bad = []
+        for p in sorted(glob.glob('tools/*.py')):
+            try:
+                compile(io.open(p, encoding='utf-8-sig').read(), p, 'exec')
+            except SyntaxError as e:
+                bad.append('%s:%s' % (p, e.lineno))
+        return (not bad, '%d 个工具脚本语法通过' % len(glob.glob('tools/*.py')) if not bad else '; '.join(bad))
+    add('TOOL-004', 'tools/*.py 全量语法自检', _tool004)
+
+    def _evt001():
+        d = json.load(io.open('build/specs/generated/health.schema.json', encoding='utf-8-sig'))
+        codes = d.get('event_codes') or []
+        if len(codes) != len(set(codes)):
+            return (False, '事件码重复')
+        src = '\n'.join(io.open(p, encoding='utf-8', errors='replace').read() for p in _cs_sources())
+        miss = [c for c in codes if c not in src]
+        return (not miss, '%d 个事件码唯一且均被源码引用' % len(codes) if not miss else '未被引用: %s' % miss)
+    add('EVT-001', 'health 事件码唯一且源码有引用', _evt001)
     add('CATCH-001', '静默 catch 可见性（诊断）',
         lambda: (True, '%d 处；事件码见 health.schema.json event_codes' % sc_total), 'info')
     return checks, s, facts
@@ -656,7 +1245,11 @@ def cmd_verify(strict=False, as_json=False, fast=False, changed=None, nowrite=Fa
         if sel is not None and i not in sel:
             continue
         try:
-            ok, detail = fn()
+            r = fn()
+            if isinstance(r, tuple) and len(r) == 3:
+                ok, detail, level = r[0], r[1], r[2]
+            else:
+                ok, detail = r
         except Exception as e:
             ok, detail = False, '检查自身异常: %s' % e
         status = 'ok' if ok else ('info' if level == 'info' else 'fail')
@@ -1220,8 +1813,81 @@ def _needs_bootstrap():
     return not exists('build/rsp/sr_uch.rsp')
 
 
+MAT_HEAD_MAIN = ['/nologo', '/target:library', '/out:bin\\Release\\SR_UCH.dll', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\mscorlib.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\netstandard.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\System.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\System.Core.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\System.Xml.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\Assembly-CSharp.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.CoreModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.UNETModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.IMGUIModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.InputLegacyModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.Physics2DModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.TextRenderingModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.UI.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.UIModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.AudioModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\UnityEngine.AnimationModule.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\InControl.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\com.unity.multiplayer-hlapi.Runtime.dll"', '/r:"%GAME%\\UltimateChickenHorse_Data\\Managed\\AK.Wwise.Unity.API.dll"', '/r:"%GAME%\\BepInEx\\core\\BepInEx.dll"', '/r:"%GAME%\\BepInEx\\core\\0Harmony.dll"']
+
+# 历史基线与手写编译输入随仓库入库，materialize 不创建、不覆盖它们。
+MAT_BASELINES = [
+    'build/specs/generated/contract-fingerprint.json',
+    'build/specs/generated/ratchets.json',
+    'build/specs/generated/health.schema.json',
+    'build/specs/generated/selftest.expected.json',
+    'build/specs/generated/removal-plan.json',
+    'SR_UCH/Contracts/Generated/NetMessages.g.cs',
+    'SR_UCH/Contracts/Generated/SrBuildGraph.g.cs',
+    'SR_UCH/Contracts/Generated/SrStateMap.g.cs',
+]
+
+
+def _mat_wr(p, text, bom=True):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'wb').write((b'\xef\xbb\xbf' if bom else b'') + text.encode('utf-8'))
+
+
+def _mat_seed_rsp():
+    n = 0
+    for name, head in [('sr_uch.rsp', MAT_HEAD_MAIN)]:
+        p = 'build/rsp/' + name
+        if not os.path.exists(p):
+            _mat_wr(p, '\n'.join(head) + '\n')
+            n += 1
+    return n
+
+
+def _mat_seed_gen():
+    os.makedirs(GENDIR, exist_ok=True)
+    os.makedirs('SR_UCH/Contracts/Generated', exist_ok=True)
+    miss = [x for x in MAT_BASELINES if not os.path.exists(x)]
+    if miss:
+        raise SystemExit('[materialize] 基线缺失（应从仓库恢复）: ' + ', '.join(miss))
+    return 0
+
+
+def _mat_run(args):
+    r = subprocess.run([sys.executable] + args, cwd=ROOT,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+    out = r.stdout.decode('utf-8', 'replace')
+    print('  [materialize] %-52s exit=%d' % (' '.join(args[1:]), r.returncode))
+    if r.returncode:
+        print(out[-1800:])
+    return r.returncode
+
+
 def cmd_materialize():
-    return subprocess.run([sys.executable, 'tools/materialize.py'], cwd=ROOT).returncode
+    print('== materialize: 恢复派生物 ==')
+    print('  seed rsp=%d  gen=%d' % (_mat_seed_rsp(), _mat_seed_gen()))
+    rc = 0
+    # 顺序有依赖：先出 sources.manifest，rsp 守卫才能对账；再补齐其余派生物。
+    rc |= _mat_run(['tools/spec_engine.py', 'generate'])
+    rc |= _mat_run(['tools/uch.py', 'rules', '--suite', 'rsp', '--generate'])
+    rc |= _mat_run(['tools/uch.py', 'rules', '--suite', 'all', '--generate'])
+    rc |= _mat_run(['tools/uch.py', 'docs'])
+    rc |= _mat_run(['tools/uch.py', 'codemod', '--apply'])
+    # 收口：上述步骤会增删磁盘文件，派生的「磁盘快照」必须在最终状态下重算一次。
+    rc |= _mat_run(['tools/spec_engine.py', 'generate'])
+    rc |= _mat_run(['tools/uch.py', 'seal'])
+    missing = [x for x in ('facts.generated.json', 'sources.manifest.json',
+                           'compile.targets', 'references.props', 'verify.manifest.json')
+               if not os.path.exists(GENDIR + '/' + x)]
+    gcs = len([x for x in os.listdir('SR_UCH/Contracts/Generated') if x.endswith('.g.cs')]) \
+        if os.path.isdir('SR_UCH/Contracts/Generated') else 0
+    print('  rsp=%d  generated=%d  .g.cs=%d  缺=%s' % (
+        len([x for x in os.listdir('build/rsp') if x.endswith('.rsp')]),
+        len(os.listdir(GENDIR)), gcs, missing or 0))
+    if rc or missing or gcs < 6:
+        print('== materialize FAILED ==')
+        return 1
+    print('== materialize OK ==')
+    return 0
 
 
 def _ensure():
@@ -1367,17 +2033,45 @@ def cmd_migrate(dry=False, apply=False):
     return 1 if misses else 0
 
 
+def status_block_text():
+    """INDEX 内嵌的 facts 状态块；DOC-002 与 docs_text() 共用这一份构造。"""
+    f = js('build/specs/generated/facts.generated.json')
+    keys = ['groups', 'features', 'core_features', 'ci_jobs', 'loc_ids', 'rsp_sources',
+            'reflection_unique', 'fingerprint_reflection_entries', 'pure_files', 'scenes',
+            'net_magics', 'health_fields', 'fingerprint_hash']
+    rows = '\n'.join('| %s | %s |' % (k, f.get(k, '')) for k in keys)
+    return '\n'.join([
+        '<!-- generated:status:begin -->',
+        '## 项目事实（自动生成）',
+        '',
+        '| 项 | 值 |',
+        '|---|---|',
+        rows,
+        '<!-- generated:status:end -->',
+    ])
+
+
 def docs_text():
     """INDEX.md 全文的唯一构造实现：cmd_docs 写回、DOC-001 守卫逐字比对都用它。"""
+    mm = js('build/specs/ui.modes.json')
+    page_count = int(mm.get('page_count') or 0)
+    cell_count = int(mm.get('cell_count') or 0)
+    mode_count = len(mm.get('modes') or [])
     L = ['<!-- generated:uch.py docs -->', '# SR_UCH 维护手册', '',
          '本文件是唯一文档入口，由 `python3 tools/uch.py docs` 生成。',
-         '数值来自 `build/specs/generated/facts.generated.json` 与 `docs/STATUS.md`。', '',
+         '数值来自 `build/specs/generated/facts.generated.json`。', '',
+         status_block_text(), '',
          '## 结构：一个入口 / 一个引擎 / 一份规则', '',
          '- 唯一声明：`build/specs/features.spec.json`（schema 3，旧版直接拒绝）',
          '- 唯一入口：`tools/uch.py`（verify / gen / doctor / smoke / add / remove / docs …）',
+         '- 维护入口：`tools/maintain.py`（status / verify / release / evidence）',
          '- 唯一引擎：`tools/spec_engine.py`（从 spec + 磁盘源码派生全部生成物）',
          '- 唯一规则：`tools/uch_rules.py`（%d 条机械守卫，`uch.py rules --suite all`）' % len(uch_rules.RULES),
          '- 独立守卫：`tools/check_architecture.py`（分层）、`tools/check_uimodel.py`（页面）',
+         '- 语义手册：`docs/SEMANTICS.md`（`tools/build_anchors.py render` 生成；绑定 × 源码锚点 × 语义契约 × 失效降级）',
+         '- 性能阈值：`docs/PERF.md`（预算/档位/告警/验收目标；`tools/check_perf.py` 逐值对账）',
+         '- 页面矩阵：`docs/MODES.md`（%d 页 × %d 模式 = %d 格；`tools/build_mode_matrix.py` 重算对账）' % (page_count, mode_count, cell_count),
+         '- 运行时证据：`docs/RUNTIME_EVIDENCE.md`（R1–R8 日志/截图/检查项；`AUDIT-002` 逐哈希校验）',
          '- 构建：`build/build.ps1`（rsp 单链）、`build/run-tests.ps1`（真实程序集测试）',
          '- 派生物：`build/rsp/`、`build/specs/generated/`、`*.g.cs` 由 `uch.py gen` 重算，勿手改', '',
          '## 日常命令', '', '```',

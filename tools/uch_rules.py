@@ -13,6 +13,9 @@ ROOT = os.getcwd()
 SPEC = 'build/specs/features.spec.json'
 GEN = 'build/specs/generated'
 
+# docs/ 的唯一白名单；uch.py 的 DOC-001 与 POL-001 都从这里派生。
+DOC_FILES = ('INDEX.md', 'MODES.md', 'PERF.md', 'RUNTIME_EVIDENCE.md', 'SEMANTICS.md')
+
 
 def rb(p):
     with open(p, 'rb') as f:
@@ -608,9 +611,9 @@ def pol_check():
         if not bal(tx('build/' + f)):
             return False, f + ' 词法级括号不配平'
     docs = sorted(f for f in os.listdir('docs') if f.endswith('.md'))
-    if docs != ['INDEX.md', 'STATUS.md']:
+    if docs != list(DOC_FILES):
         return False, 'docs/ 出现冗余文档: ' + ', '.join(docs)
-    return True, '清零/无搜索框/2 个 ps1/2 份文档'
+    return True, '清零/无搜索框/2 个 ps1/%d 份文档' % len(DOC_FILES)
 
 
 # ---- 猛攻 1：把审查发现的漂移点变成可证伪断言 ----
