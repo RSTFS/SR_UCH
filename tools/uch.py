@@ -604,18 +604,21 @@ def C():
         return (r.returncode == 0, detail or 'exit %d' % r.returncode)
     add('SEM-001', '语义锚点：绑定覆盖率 / 语句哈希 / 行号漂移', _sem001)
     def _rt002():
-        # 运行时证据：有实机日志就必须能解析并通过基线 diff；没有日志则记 INFO，不伪绿也不伪红。
+        # 运行时证据：只读校验。日志在就按日志重算并和基线/快照比对，但绝不重写快照
+        # （--check），否则门禁会改写自己的输入，CI 里也永远 diff 不干净。
         logp = os.path.join(os.environ.get('UCH_GAMEDIR') or
                             r'D:\EF\Steam\steamapps\common\Ultimate Chicken Horse', 'BepInEx', 'LogOutput.log')
         if not os.path.exists(logp):
             return (True, '无实机日志（%s）：跳过采集（INFO）' % logp)
-        r = subprocess.run([sys.executable, 'tools/collect_runtime.py'], cwd=ROOT,
+        r = subprocess.run([sys.executable, 'tools/collect_runtime.py', '--check'], cwd=ROOT,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=180,
                            env=dict(os.environ, PYTHONIOENCODING='utf-8'))
         out = r.stdout.decode('utf-8', 'replace') if isinstance(r.stdout, bytes) else r.stdout
         tail = [l.strip() for l in out.splitlines() if l.strip().startswith('== PASS')
                 or l.strip().startswith('== FAIL')]
-        return (r.returncode == 0, tail[-1] if tail else 'exit %d' % r.returncode)
+        snap = [l.strip() for l in out.splitlines() if l.strip().startswith('[SNAP]')]
+        detail = ' / '.join([x for x in (snap[-1] if snap else '', tail[-1] if tail else '') if x])
+        return (r.returncode == 0, detail or 'exit %d' % r.returncode)
     add('RUNTIME-002', '运行时证据：日志 → JSON → 基线 diff', _rt002)
 
     def _perf_rule(rule):

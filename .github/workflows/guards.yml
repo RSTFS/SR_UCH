@@ -31,10 +31,29 @@ jobs:
         run: python3 tools/uch.py codemod --apply
       - name: 结构改动清单 dry-run
         run: python3 tools/uch.py migrate --dry-run
-      - name: 真编译前离线预检
-        run: python3 tools/uch.py precompile
+      - name: 真编译前离线预检（无参考程序集时跳过 IL 部分）
+        env:
+          UCH_MANAGED: ${{ vars.UCH_MANAGED_DIR }}
+        run: |
+          if [ -n "$UCH_MANAGED" ]; then
+            python3 tools/uch.py precompile
+          else
+            echo 'UCH_MANAGED_DIR 未配置：跳过 IL 预检（结构与派生物已由 materialize/verify 覆盖）'
+          fi
       - name: 双轨退役闸门（cutover 需实机 A/B 证据）
         run: python3 tools/uch.py trace-gate --enforce
+      # 门禁只读不变量：跑完这一串，仓库必须仍是干净的。
+      # 曾经的漏洞是 verify 的 RUNTIME-002 顺手重采集、把 evidence.latest.json 的时间戳改掉，
+      # 于是“证据快照”每次都被重新生成，CI 也永远没法证明生成物确定。
+      - name: 门禁不得改仓库（生成物确定性）
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo '::error::门禁改写了仓库，以下文件出现非预期变更：'
+            git status --porcelain
+            git diff
+            exit 1
+          fi
+          echo 'OK 门禁跑完仓库无改动'
 
   tests:
     runs-on: ubuntu-latest

@@ -19,6 +19,7 @@
   python tools/collect_runtime.py --log X.log --out evidence.json
   python tools/collect_runtime.py --write-baseline        # 首次建立基线
   python tools/collect_runtime.py --diff                  # 与基线比对（默认就做）
+  python tools/collect_runtime.py --check                 # 只读：不写快照，只校验日志/快照/基线三者一致
 """
 import argparse
 import hashlib
@@ -123,6 +124,8 @@ def main():
     ap.add_argument('--baseline', default=BASE)
     ap.add_argument('--write-baseline', action='store_true')
     ap.add_argument('--diff', action='store_true', default=True)
+    # 只读：门禁（uch.py verify 的 RUNTIME-002）只校验、不落盘，避免“门禁改写自己的输入”。
+    ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
 
     if not os.path.exists(a.log):
@@ -141,8 +144,29 @@ def main():
         'parsed': p,
         'note': '帧预算未采（需 profiler 侧埋点）；本文件只记日志可判定的事实',
     }
-    os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    io.open(a.out, 'w', encoding='utf-8', newline='\n').write(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+    if a.check:
+        # 只读：快照只比对不重写，日志/快照/基线三者不一致只说清楚，不伪绿也不改仓库。
+        print('== 运行时校验（只读）==')
+        if os.path.exists(a.out):
+            try:
+                snap = json.load(io.open(a.out, encoding='utf-8'))
+            except Exception as e:
+                snap = None
+                print('  [SNAP] 快照无法解析（%s）' % e)
+            if isinstance(snap, dict):
+                ssha = (snap.get('log') or {}).get('sha256')
+                if ssha and ssha != doc['log']['sha256']:
+                    print('  [SNAP] 快照落后于当前日志（快照采集于 %s）→ 跑 tools/collect_runtime.py 刷新'
+                          % snap.get('collected_at'))
+                else:
+                    print('  [SNAP] 与当前日志一致（采集于 %s）' % snap.get('collected_at'))
+            elif snap is not None:
+                print('  [SNAP] 快照结构异常：%s' % a.out)
+        else:
+            print('  [SNAP] 无快照：跑 tools/collect_runtime.py 采集（本次只校验日志与基线）')
+    else:
+        os.makedirs(os.path.dirname(a.out), exist_ok=True)
+        io.open(a.out, 'w', encoding='utf-8', newline='\n').write(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
 
     print('== 运行时采集 ==')
     print('  verdict : %s' % v)
@@ -157,13 +181,13 @@ def main():
         print('  启动耗时: %s ms（总计 %d）' % (parts, total))
     if p['gate']:
         print('  补丁目标: %d 个（每帧 %d）' % (p['gate']['patch_targets'], p['gate']['per_frame']))
-    print('  输出: %s' % a.out)
+    print('  输出: %s' % ('（只读，未写入）' if a.check else a.out))
 
     if v == 'missing':
         print('  [FAIL] 日志里没有 [SR.SelfTest] 行：无法判定，视为失败')
         return 2
 
-    if a.write_baseline:
+    if a.write_baseline and not a.check:
         io.open(a.baseline, 'w', encoding='utf-8', newline='\n').write(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
         print('  基线已写入: %s' % a.baseline)
 
