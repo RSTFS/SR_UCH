@@ -311,11 +311,6 @@ def derive():
     })
     gen('selftest.expected.json', exp)
 
-    # ---- spec.report ----
-    rep = js(GENDIR + '/spec.report.json')
-    rep.update({'groups': len(s['groups']), 'features': len(s['features']), 'diffs': 0})
-    gen('spec.report.json', rep)
-
     # ---- health.schema ----
     hs = js(GENDIR + '/health.schema.json')
     hs['event_codes'] = c['event_codes']
@@ -329,17 +324,11 @@ def derive():
     am['groups'] = [g['id'] for g in s['groups']]
     gen('artifacts.manifest.json', am)
 
-    # ---- 功能目录骨架 ----
-    skel = ['<!-- generated: 功能目录骨架；描述文案人工维护，生成器不得覆盖 -->', '']
+    # ---- 功能目录（唯一一份：分组 + 逻辑功能数 + id 清单）----
+    idx = ['# 功能索引（生成）', '', '| 功能分组 | 逻辑功能数 | id |', '|---|---|---|']
     for g in s['groups']:
         logical = [f['id'] for f in s['features'] if f.get('group') == g['id']]
-        skel.append('- **%s** (%d logical: %s)' %
-                    (g['id'], len(logical), ', '.join(logical) or '-'))
-    out[GENDIR + '/README_features.generated.md'] = ('\n'.join(skel) + '\n', False)
-    idx = ['# 功能索引（生成）', '', '| 功能分组 | 逻辑功能数 |', '|---|---|']
-    for g in s['groups']:
-        logical = len([f for f in s['features'] if f.get('group') == g['id']])
-        idx.append('| %s | %d |' % (g['id'], logical))
+        idx.append('| %s | %d | %s |' % (g['id'], len(logical), ', '.join(logical) or '-'))
     out[GENDIR + '/feature_index.generated.md'] = ('\n'.join(idx) + '\n', False)
 
     # ---- references.props ----
