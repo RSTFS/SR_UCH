@@ -519,7 +519,8 @@ public partial class Experiments
         {
             SelfReg();
             InitCleanup(plugin);
-            try { CrossPlay.Init(); } catch (Exception __cp) { SRApi.Guard.Log("跨平台联机 初始化", __cp); }
+            // 跨平台联机开关不在启动时探测：Probe() 要 asm.GetTypes() 扫整个 Assembly-CSharp，
+            // 实测 ~500ms，而它只在“实验”页渲染时才需要。Available/Read 内部各自惰性 Probe()。
         }
 }
 }

@@ -280,7 +280,9 @@ namespace SR_UCH.Tweaks {
             System.EventHandler __h__limitEntry_4 = (s, e) => Apply();
             _limitEntry.SettingChanged += __h__limitEntry_4;
             Sub.Revoke(() => _limitEntry.SettingChanged -= __h__limitEntry_4);
-            Apply(); // 启动归位
+            // 不在 Initialize 里碰 GameSettings：GetInstance() 首次调用要把这个大类型连同
+            // Unity 侧静态初始化跑一遍，实测 ~700ms，而启动时它通常还是 null，等于白付。
+            // 归位靠下面的场景钩子/关总开关钩子/配置变更，进游戏后第一次场景切换就生效。
             // 启动时 GameSettings 可能未加载，故挂场景切换重试。
             UnityEngine.Events.UnityAction<UnityEngine.SceneManagement.Scene, UnityEngine.SceneManagement.Scene> __h_SceneManager_5 = (a, b) => Apply();
             SceneManager.activeSceneChanged += __h_SceneManager_5;

@@ -17,6 +17,21 @@ public partial class SR {
     // 只用于定位 InitializeTweaks 里到底谁慢，不参与任何判定。
     internal static string SlowInit = "";
 
+    // 慢初始化前 N 条，给自检页用（"sr.buildunlimiter 696ms / sr.roundhud 140ms"）；空串=没有。
+    internal static string SlowInitTop(int n) {
+        if (string.IsNullOrEmpty(SlowInit) || n <= 0) return "";
+        string[] parts = SlowInit.Split(',');
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < parts.Length && i < n; i++) {
+            string p = parts[i].Trim();
+            if (p.Length == 0) continue;
+            if (sb.Length > 0) sb.Append(" / ");
+            sb.Append(p);
+        }
+        return sb.ToString();
+    }
+
+
     private static List<string> _stResults;
     private static int _stPass, _stFail;
 

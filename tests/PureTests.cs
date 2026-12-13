@@ -320,7 +320,7 @@ namespace SR_UCH.Tests {
         }
 
         // ============ 页面 × 模式矩阵（D5）：逐格复核 ============
-        // 数据源是 build/specs/ui.modes.tsv（tools/build_mode_matrix.py 生成）；
+        // 数据源是 build/specs/ui.modes.tsv（tools/check_uimodel.py --modes 生成）；
         // 这里不重算业务，只把“格数 / 列数 / 枚举值 / 禁用必须有提示”变成可数断言。
         private static string FindUp(string rel) {
             string d = Directory.GetCurrentDirectory();

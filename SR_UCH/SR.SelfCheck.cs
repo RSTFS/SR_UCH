@@ -107,6 +107,15 @@ public partial class SR {
                             GUILayout.FlexibleSpace();
                         } finally { GUILayout.EndHorizontal(); }
 
+                        // 构建与慢初始化：一眼看出跑的是哪个构建、启动时谁在拖。
+                        AuditLabel(Tid("b1e7c40a53", "构建", "Build") + "："
+                            + (string.IsNullOrEmpty(SR.BuildVersion) ? "?" : SR.BuildVersion)
+                            + " · " + SR_UCH.Pure.BuildGate.Label(SR.BuildKindNow)
+                            + " · " + Tid("2c1f83d7a9", "启动", "boot") + " "
+                            + (string.IsNullOrEmpty(SR.BootTimings) ? "?" : SR.BootTimings));
+                        string __slowTop = SR.SlowInitTop(3);
+                        if (!string.IsNullOrEmpty(__slowTop))
+                            AuditLabel(Tid("74ad9e21c8", "慢初始化", "Slow init") + "：" + __slowTop);
                         // 契约版本：宿主 API 版本与功能最低要求，升级/降级时一眼可见。
                         AuditLabel(Tid("03522cb155", "契约版本", "Contract") + "：API v" + SRContract.Version
                             + " · " + Tid("da665858b8", "最低要求", "min required") + " ≤ v" + SRContract.Version);
