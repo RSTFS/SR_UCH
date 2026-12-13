@@ -1,7 +1,7 @@
 ﻿# ============================================================
 # SR_UCH 一键构建：单一产物 SR_UCH.dll
 #   .\build\build.ps1                      构建 SR
-#   .\build\build.ps1 -Deploy             构建并复制进 BepInEx\plugins
+#   .\build\build.ps1 -Deploy             已停用：部署请用外层 CC\build.ps1 -Deploy
 #   .\build\build.ps1 -Check              统一回归（uch.py verify --strict）
 #   .\build\build.ps1 -ExportAudit        从运行日志导出启动审计报告
 # 源码清单、引用清单、部署产物都由 build/specs/features.spec.json 派生。
@@ -11,6 +11,14 @@ param([switch]$Check, [switch]$Deploy, [switch]$Quiet,
       [string]$Features = '', [string]$GameDir = '', [switch]$ExportAudit,
       [string]$PluginsDir = '', [string]$Root = (Split-Path -Parent $PSScriptRoot))
 $ErrorActionPreference = 'Stop'
+# 单入口：只有外层 CC\build.ps1 -Deploy 会备份上一版、写发布清单、做自校验。
+# 直跑内层只拷一个 DLL，会把“上一版”唯一副本冲掉（已发生过一次）。在编译前就拦住。
+if ($Deploy -and -not $Env:CC_ORCHESTRATED) {
+    Write-Host '内层 -Deploy 已停用：它只拷 DLL，不备份、不写 SR_UCH.release.json。'
+    Write-Host '  请改用外层（在 CC 根目录）：  .\build.ps1 -Deploy'
+    Write-Host '  只想要产物不部署：            不带 -Deploy 直接构建'
+    exit 1
+}
 # ---- Python 解析：Windows 上 python3 常解析到 WindowsApps 的 App Execution Alias
 #      （0 字节占位符，直接执行返回 9009），必须按真实路径过滤。----
 function Resolve-Python {

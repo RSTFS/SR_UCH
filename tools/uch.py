@@ -1950,6 +1950,68 @@ def cmd_smoke_full():
     return 1 if failed else 0
 
 
+def cmd_report(as_json=False):
+    """一页结论：只读现有产物，不重算、不写盘。给“现在什么状态”一个答案。"""
+    rows = []
+
+    def row(k, v):
+        rows.append((k, v))
+
+    # 运行侧（实机日志解析出来的那份）
+    ev = 'build/specs/runtime/evidence.latest.json'
+    e = js(ev) if exists(ev) else {}
+    ss = ((e.get('parsed') or {}).get('selftest') or {})
+    boot = ((e.get('parsed') or {}).get('boot_ms') or {})
+    if ss:
+        row('构建', '%s（补丁 %s/%s，反射 %s/%s，API %s/%s）' % (
+            ss.get('game_version', '?'),
+            (ss.get('patches') or {}).get('hit'), (ss.get('patches') or {}).get('total'),
+            (ss.get('reflection') or {}).get('hit'), (ss.get('reflection') or {}).get('total'),
+            (ss.get('api') or {}).get('hit'), (ss.get('api') or {}).get('total')))
+        n_rt = ss.get('features', 0)
+        n_sp = len(js(SPEC)['features'])
+        extra = n_rt - n_sp
+        row('功能数', '%d（规格声明 %d%s）' % (
+            n_rt, n_sp, '＋外部/兜底 %d' % extra if extra > 0 else ''))
+    if boot:
+        tot = sum(boot.values())
+        top = sorted(boot.items(), key=lambda kv: -kv[1])[:3]
+        row('启动', '%dms  %s' % (tot, ' / '.join('%s %d' % (k, v) for k, v in top if v > 0)))
+        row('日志', '%s  %s' % (e.get('collected_at', '?'), e.get('verdict', '?')))
+    else:
+        row('运行侧', '无实机证据（跑 tools/collect_runtime.py 采集）')
+
+    # 门禁
+    c = (js(MANIFEST).get('counts') or {}) if exists(MANIFEST) else {}
+    if c:
+        row('门禁', '%d PASS / %d FAIL / %d INFO' % (c.get('ok', 0), c.get('fail', 0), c.get('info', 0)))
+    else:
+        row('门禁', '无 verify.manifest.json（先跑 uch.py verify）')
+
+    # 发布
+    rp = 'build/specs/release/readiness.json'
+    if exists(rp):
+        r = js(rp)
+        row('发布判定', '%s（%d 阻塞）' % (r.get('decision', '?'), len(r.get('blockers') or [])))
+    try:
+        v = release_evidence.validate()
+        s = v.get('summary') or {}
+        row('发布证据', 'R1–R8 有效 PASS %d/%d%s' % (
+            s.get('valid_pass', 0), s.get('plan_total', 0),
+            '' if v.get('ok') else '（与当前发布不符，发布保持 HOLD）'))
+    except Exception as ex:
+        row('发布证据', '校验异常：%s' % ex)
+
+    if as_json:
+        print(json.dumps({'rows': [{'item': k, 'value': v} for k, v in rows]},
+                         ensure_ascii=False, indent=2))
+        return 0
+    print('== SR_UCH 一页结论 ==')
+    for k, v in rows:
+        print('  %-6s %s' % (k, v))
+    return 0
+
+
 def cmd_ship():
     p = GENDIR + '/ship.checklist.json'
     if not exists(p):
@@ -2195,6 +2257,7 @@ def main():
     p = sub.add_parser('impact'); p.add_argument('path')
     p = sub.add_parser('analyze'); p.add_argument('--out', default=None)
     sub.add_parser('ship'); sub.add_parser('docs')
+    p = sub.add_parser('report'); p.add_argument('--json', action='store_true')
     sub.add_parser('precompile')
     p = sub.add_parser('rules'); p.add_argument('--suite', default='all')
     p.add_argument('--json', action='store_true'); p.add_argument('--generate', action='store_true')
@@ -2220,6 +2283,7 @@ def main():
     if a.cmd == 'analyze': return maint_ops.cmd_analyze(a.out)
     if a.cmd == 'ship': return cmd_ship()
     if a.cmd == 'docs': return cmd_docs()
+    if a.cmd == 'report': return cmd_report(a.json)
     if a.cmd == 'rules':
         return uch_rules.run_suite(a.suite, a.json, a.generate, a.log, a.health, a.update)
     if a.cmd == 'precompile': return uch_rules.precompile()
