@@ -18,14 +18,6 @@ public class AutoPartyItem : ITweak {
     private static int _pickedSeq = -1;
     private static bool _cursorWasPicking;
     private static float _nextAt = -999f;
-    // 悬停挑选：先把本地光标挪到目标道具上让游戏算出 hoveredPick，下一拍再走 tryPickPiece。
-    private static PartyPickCursor _hpCur;
-    private static PickableBlock _hpTarget;
-    private static int _hpStage;          // 0=空闲 1=把光标挪到目标上 2=启动协程 3=等待验收
-    private static Vector3 _hpSavedPos;   // 光标原位（挑完还回去，用户看不到位移）
-    private static bool _hpMoved;
-    private static float _hpAt = -1f;
-    private static int _hpAttempts;
 
     private static void SelfReg() {
         TweakCfg.Entry("Level", "Auto Party Item", "自动道具", null,
@@ -57,7 +49,7 @@ public class AutoPartyItem : ITweak {
             if (!SRApi.GateMaster) return;
             // 开箱序号：光标从"未挑选"变成"正在挑选"就是新的一次开箱。
             PartyPickCursor seen = LocalCursor();
-            if (seen != null && !_cursorWasPicking) { _openSeq++; _armedAt = -1f; _hpAttempts = 0; }
+            if (seen != null && !_cursorWasPicking) { _openSeq++; _armedAt = -1f; }
             _cursorWasPicking = seen != null;
             if (Time.unscaledTime < _nextAt) return;
             // 派对盒正在刷新/关闭时本帧不动作，避免对已销毁的旧盒取道具。
@@ -77,7 +69,7 @@ public class AutoPartyItem : ITweak {
             if (pieces == null || pieces.Count == 0) return;
             PickableBlock target = Choose(pb, pieces);
             if (target == null) return;
-            // 仅在此标记本次已挑，成败由 TickHoverPick 验收阶段判定（避免重复日志）。
+            // 仅在此标记本次已挑；DoPick 的返回值为失败时允许下一拍重试（避免重复日志）。
             if (DoPick(cur, target)) _pickedSeq = _openSeq;
         } catch (Exception __ex) { SRApi.Guard.Log("自动道具/轮询", __ex); }
     }
@@ -144,12 +136,9 @@ public class AutoPartyItem : ITweak {
         return false;
     }
 
-    // 走游戏 tryPickPiece 链路：Picking=false → 记 NetworkpickedPiece →（有权威才）发
-    // PiecePicked → Freeze → Disable()。顺序不可变，否则房主端判为无效挑选。
-    // 故光标须先悬停在道具上：游戏靠碰撞体算 hoveredPick，并从中取 netIdValue。
-    // 直接走游戏自己的挑选结果链路：写 NetworkpickedPiece + 发 MsgPiecePicked + 冻结/关闭光标。
-    // 这与手动点选后 tryPickPiece 的做法一致，不依赖 hoveredPick（物理触发）或反射写悬停字段，
-    // 房主与房客都能用。
+    // 走游戏自己的挑选结果链路：写 NetworkpickedPiece + 发 MsgPiecePicked + 冻结/关闭光标。
+    // 与手动点选后 tryPickPiece 的做法一致，不依赖 hoveredPick（物理触发）或反射写悬停字段。
+    // 房主与房客都能用；顺序不可变，否则房主端判为无效挑选。
     private static bool DoPick(PartyPickCursor cur, PickableBlock target) {
         try {
             if (cur == null || target == null) return false;
@@ -172,107 +161,5 @@ public class AutoPartyItem : ITweak {
         } catch (Exception __ex) { SRApi.Guard.Log("自动道具/挑选", __ex); return false; }
     }
 
-    // 每帧推进：优先直接写 hoveredPick 并同栈启动协程，失败才复刻手动挑选。
-    // 写完必须同栈启动协程：中间跑物理帧会触发 OnTriggerExit2D 清掉 hoveredPick。
-    private static void TickHoverPick() {
-        try {
-            if (_hpStage == 0 || _hpCur == null || _hpTarget == null) return;
-            if (Time.unscaledTime < _hpAt) return;
-
-            if (_hpStage == 1) {
-                // 直接选择：清残留 → 写悬停 → 同栈启动协程。
-                bool started = false;
-                try { _hpCur.NetworkpickedPiece = null; } catch (Exception __cp) { SRApi.Guard.Log("自动道具/清挑选记录", __cp); }
-                System.Reflection.FieldInfo hp = null;
-                try { hp = SRApi.Ref.Field(typeof(PartyPickCursor), "hoveredPick", "派对盒自动道具（直接选择）"); }
-                catch (Exception __hf) { SRApi.Guard.Log("自动道具/取悬停字段", __hf); }
-                if (hp != null) {
-                    try { hp.SetValue(_hpCur, _hpTarget); } catch (Exception __hs) { SRApi.Guard.Log("自动道具/写悬停字段", __hs); }
-                    started = StartPickCoroutine();
-                }
-                _hpStage = started ? 3 : 2;
-                _hpAt = started ? Time.unscaledTime + 0.45f : Time.unscaledTime + 0.12f;
-                return;
-            }
-
-            if (_hpStage == 2) {
-                // 兜底：复刻手动挑选 —— 把光标挪到道具上，等物理帧把 hoveredPick 填上再启动协程。
-                if (!_hpMoved && _hpCur != null && _hpTarget != null) {
-                    _hpSavedPos = _hpCur.transform.position;
-                    _hpMoved = true;
-                    Vector3 p = _hpTarget.transform.position;
-                    _hpCur.transform.position = new Vector3(p.x, p.y + 0.15f, p.z);
-                    _hpAt = Time.unscaledTime + 0.12f;
-                    return;
-                }
-                try { _hpCur.NetworkpickedPiece = null; } catch (Exception __cp2) { SRApi.Guard.Log("自动道具/清挑选记录", __cp2); }
-                bool ok = StartPickCoroutine();
-                _hpStage = 3;
-                _hpAt = Time.unscaledTime + 0.45f;
-                if (!ok) { _hpStage = 0; _hpCur = null; _hpTarget = null; }
-                return;
-            }
-
-            if (_hpStage == 3) {
-                bool ok = false;
-                try {
-                    PartyPickCursor c0 = _hpCur;
-                    if (c0 != null) ok = !c0.Picking || c0.Pick != null;   // 协程成功会把 Picking 置 false
-                } catch (Exception __ok) { SRApi.Guard.Log("自动道具/确认挑选结果", __ok); }
-                if (ok) {
-                    _hpAttempts = 0;
-                    SRApi.LogInfo("[自动道具] 已挑选：" + (_hpTarget != null ? _hpTarget.name : "?"));
-                } else if (_hpAttempts < 2) {
-                    _hpAttempts++;
-                    _pickedSeq = -1;                 // 允许本箱再挑一次
-                    _armedAt = Time.unscaledTime;    // 重新计时延迟
-                }
-                RestoreCursorPos();
-                try {
-                    System.Reflection.FieldInfo hp2 = SRApi.Ref.Field(typeof(PartyPickCursor), "hoveredPick", "派对盒自动道具（清理伪造悬停）");
-                    if (hp2 != null && _hpCur != null) hp2.SetValue(_hpCur, null);
-                } catch (Exception __hc) { SRApi.Guard.Log("自动道具/清理悬停字段", __hc); }
-                _hpStage = 0; _hpCur = null; _hpTarget = null;
-            }
-        } catch (Exception __ex) { SRApi.Guard.Log("自动道具/挑选推进", __ex); }
-    }
-
-    // 启动游戏自己的 tryPickPiece 协程（房主端只认这条链路）。
-    private static bool StartPickCoroutine() {
-        try {
-            System.Reflection.MethodInfo mi = null;
-            try { mi = SRApi.Ref.Method(typeof(PartyPickCursor), "tryPickPiece", "派对盒自动道具（走游戏挑选协程）"); }
-            catch (Exception __rf) { SRApi.Guard.Log("自动道具/取挑选方法", __rf); }
-            if (mi == null) { FallbackSendPick(_hpCur, _hpTarget); return true; }
-            System.Collections.IEnumerator co = mi.Invoke(_hpCur, null) as System.Collections.IEnumerator;
-            if (co == null) return false;
-            _hpCur.StartCoroutine(co);
-            return true;
-        } catch (Exception __ex) { SRApi.Guard.Log("自动道具/启动协程", __ex); return false; }
-    }
-
-    private static void RestoreCursorPos() {
-        if (!_hpMoved || _hpCur == null) { _hpMoved = false; return; }
-        try { _hpCur.transform.position = _hpSavedPos; } catch { /* 静默：光标可能已销毁 */ }
-        _hpMoved = false;
-    }
-
-    // 兜底：直接发 PiecePicked，仅当反射拿不到协程时。
-    private static void FallbackSendPick(PartyPickCursor cur, PickableBlock target) {
-        try {
-            if (cur == null || target == null) return;
-            if (UnityEngine.Networking.NetworkManager.singleton == null || UnityEngine.Networking.NetworkManager.singleton.client == null) return;
-            cur.Picking = false;
-            cur.NetworkpickedPiece = UnityEngine.Networking.ClientScene.FindLocalObject(new UnityEngine.Networking.NetworkInstanceId(target.netIdValue));
-            if (cur.hasAuthority) {
-                MsgPiecePicked msg = new MsgPiecePicked();
-                msg.PickableNetID = target.netIdValue;
-                msg.PlayerNumber = cur.networkNumber;
-                UnityEngine.Networking.NetworkManager.singleton.client.Send(NetMsgTypes.PiecePicked, msg);
-            }
-            cur.Freeze();
-            cur.Disable();
-        } catch (Exception __ex) { SRApi.Guard.Log("自动道具/兜底下发", __ex); }
-    }
 }
 }

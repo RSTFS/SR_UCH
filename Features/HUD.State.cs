@@ -239,17 +239,19 @@ public partial class HUD {
         private static void UpdateRound(GameControl gc, GameSettings gs) {
             try {
                 int candidate = gc.RoundNumber;
-                // 真回合判定与混乱牌组共用 Pure/RoundTruth.cs：结算证据 + 挂起候选 + 只进不退。
+                // 真回合判定与混乱牌组共用 Pure/RoundTruth.cs：只进不退，回到 1 视为换局。
                 bool challenge = IsChallengeMode();
-                SR_UCH.Pure.RoundTruth.Step(ref _rs, candidate, challenge);
+                SR_UCH.Pure.RoundTruth.Step(ref _rs, candidate);
                 int trueRound = _rs.TrueRound;
                 if (trueRound <= 0) { _roundText = null; return; }
                 // 挑战模式：每死一次即一次重试，无回合上限，也不发结算记分板事件。
                 if (challenge) { _roundText = RoundWord() + trueRound; return; }
+                // 上限只在「按回合结束」的对局里才有意义：限时 / 无限制局里 MaxRounds 仍是默认 12，
+                // 无条件钳制会让第 13 回合以后一直显示 N/12。
+                // 另：结算板期间 roundNumber 并不提前 +1（GameControl.Update 里 scoreboard 为真时
+                // 整个 nextPhase 切换被跳过、ToPlaceMode 不执行），所以这里直接用 TrueRound 即可。
                 int max = 0;
-                try { if (gs != null) max = gs.MaxRounds; } catch { max = 0; }
-                // 结算展示期显示"刚打完的那一轮"：RoundNumber 此时已提前指向下一轮，
-                // 直接用 TrueRound 会显示成"第 2/N"，而第 1 轮结算板还挂在屏幕上。
+                try { if (gs != null && gs.GameLimitType == GameLimitType.ROUNDS) max = gs.MaxRounds; } catch { max = 0; }
                 int disp = SR_UCH.Pure.RoundTruth.DisplayRound(_rs, max);
                 int shown = max > 0 ? Mathf.Min(disp, max) : disp;
                 _roundText = max > 0

@@ -54,6 +54,8 @@ public partial class SR {
 
         // 反射辅助：失效告警 + 结果缓存（未命中同样缓存）。
         private static readonly Dictionary<string, string> _refFeature = new Dictionary<string, string>();
+        // 构建闸门的归属表：反射失效项登记的功能显示名。只有 Broken 且名字命中时才关该功能。
+        internal static readonly HashSet<string> BrokenFeatures = new HashSet<string>(StringComparer.Ordinal);
         private static readonly HashSet<string> _refWarned = new HashSet<string>();
         private static readonly Dictionary<string, FieldInfo> _refFieldCache = new Dictionary<string, FieldInfo>();
         private static readonly Dictionary<string, MethodInfo> _refMethodCache = new Dictionary<string, MethodInfo>();
@@ -84,6 +86,9 @@ public partial class SR {
         public static int FallbackSectionCount;
         public static int AuditIssueCount { get { return _auditIssues.Count; } }
         public static int AuditPatchTotal, AuditPatchOk, AuditRefTotal, AuditRefOk;
+        // 构建识别（纯观测）：版本串 + 三态。只用于日志与自检页，不改变任何功能的开关。
+        public static string BuildVersion = "";
+        internal static SR_UCH.Pure.BuildKind BuildKindNow = SR_UCH.Pure.BuildKind.Unknown;
         private static bool _startupAudited;
 
 
@@ -789,16 +794,6 @@ public partial class SR {
             SR.LocKey(Keys.Settings, Keys.Language, "界面语言", null);
         }
 
-// 分区：Guard（可观测性：统一带日志的 try / catch 包装）
-// 实现在契约层 SRApi.Guard，这里只转发。
-        public static class Guard {
-            public static void Try(string what, Action action) { SRApi.Guard.Try(what, action); }
-            public static T Try<T>(string what, Func<T> action, T fallback) { return SRApi.Guard.Try(what, action, fallback); }
-            public static void Log(string what, Exception ex) { SRApi.Guard.Log(what, ex); }
-            public static string LastWhat { get { return SRApi.Guard.LastWhat; } }
-            public static string LastError { get { return SRApi.Guard.LastError; } }
-            public static int WarnCount { get { return SRApi.Guard.WarnCount; } }
-        }
 
     }
 

@@ -22,9 +22,11 @@ namespace SR_UCH {
             "自由模式",
             "视觉辅助",
             "通知中心",
+            "配置快照",
             "HUD",
         };
         internal static readonly string[] Policies = new string[] {
+            "per-page",
             "per-page",
             "per-page",
             "per-page",

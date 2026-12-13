@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="..\Pure\*.cs" />
+    <Compile Include="RiskSequenceModel.cs" />
     <Compile Include="PureTests.cs" />
   </ItemGroup>
 </Project>

@@ -66,6 +66,8 @@ namespace SR_UCH {
                     __run("NetHandshake", SR.NetInit);   // 联机版本/功能握手（纯提示，不改游戏状态）
                 try { SR.BootTimings = __boot.ToString().TrimEnd(); } catch (Exception __bt) { SRApi.Guard.Log("启动耗时/记录", __bt); }
                 try { ModLogger.LogInfo("[SR.Boot] 启动耗时: " + (SR.BootTimings ?? "?")); } catch (Exception __bl) { SRApi.Guard.Log("启动耗时/日志", __bl); }
+                // 慢初始化明细：只有存在超过 60ms 的功能时才打，正常启动不增加噪音。
+                try { if (!string.IsNullOrEmpty(SR.SlowInit)) ModLogger.LogInfo("[SR.Init] 慢初始化: " + SR.SlowInit); } catch (Exception __si) { SRApi.Guard.Log("慢初始化/日志", __si); }
             } catch (Exception __aw) {
                 try {
                     ModLogger.LogError("[SR.Boot] 启动失败于阶段 " + stage + "：" + __aw);
@@ -449,20 +451,34 @@ namespace SR_UCH {
             __tweaks.Sort(delegate(Type a, Type b) {
                 return string.Compare(a.FullName, b.FullName, StringComparison.Ordinal);
             });
+            System.Text.StringBuilder __slow = new System.Text.StringBuilder();
             foreach (Type type in __tweaks) {
                 try {
                     string id = FeatureIdOf(type);
+                    System.Diagnostics.Stopwatch __one = System.Diagnostics.Stopwatch.StartNew();
                     bool ran = FeatureRuntime.TryInit(type, id, delegate {
                         var tweak = (ITweak)Activator.CreateInstance(type);
                         FeatureRuntime.SetInstance(tweak);
                         tweak.Initialize(this);
                     });
+                    __one.Stop();
+                    // 只记超过 60ms 的，日志最多带 8 条：慢启动时能一眼看出是谁。
+                    if (ran && __one.ElapsedMilliseconds >= 60 && __slow.Length < 240) {
+                        if (__slow.Length > 0) __slow.Append(", ");
+                        __slow.Append(id).Append(' ').Append(__one.ElapsedMilliseconds).Append("ms");
+                    }
                     if (!ran) continue;
                 } catch (Exception e) {
                     ModLogger.LogError("Failed to initialize " + type.Name + ": " + e);
                 }
             }
+            if (!latePass) SR.SlowInit = __slow.ToString();
         }
+
+        // 已适配的游戏构建（整串相等才算命中）。取值来自实机日志里的 [SR.SelfTest] 行
+        // （Application.version 真实值，不是 Steam 的版本号 1.9.03）。游戏更新后先在这里加一行，
+        // 没加也照常启动——只是在日志与自检页里标 unknown/broken。
+        private static readonly string[] KnownBuilds = { "1.13.13.779.4563fd9.REL" };
 
         // 功能清单登记 + 启动自检 + 自检日志。
         private void RebuildFeatureManifest() {
@@ -474,13 +490,26 @@ namespace SR_UCH {
             try { SR.InitAttribution(); } catch (Exception __at) { try { ModLogger.LogWarning("[SR] 补丁归因初始化失败: " + __at.Message); } catch { /* 静默：非关键路径，失败可直接忽略 */ } }
             // 诊断浮层 + 冒烟测试标记（单行、固定格式、可被脚本 grep）。
             try {
+                // 构建识别：版本取自 Application.version，反射计数取自刚跑完的启动自检。
+                try {
+                    string __bv = "?";
+                    try { __bv = UnityEngine.Application.version ?? "?"; } catch { /* 静默：非关键路径，失败可直接忽略 */ }
+                    SR.BuildVersion = __bv;
+                    bool __audited = SR.AuditRefTotal > 0;
+                    SR.BuildKindNow = SR_UCH.Pure.BuildGate.Classify(__bv, KnownBuilds, __audited, SR.AuditRefOk, SR.AuditRefTotal);
+                    ModLogger.LogInfo("[SR.Build] state=" + SR_UCH.Pure.BuildGate.Label(SR.BuildKindNow)
+                        + " 版本=" + __bv
+                        + " 已适配=" + (SR_UCH.Pure.BuildGate.IsKnown(__bv, KnownBuilds) ? "是" : "否")
+                        + " 反射=" + SR.AuditRefOk + "/" + SR.AuditRefTotal
+                        + (SR_UCH.Pure.BuildGate.Usable(SR.BuildKindNow) ? "" : " 说明=构建未适配且成员缺失，相关功能会自行降级"));
+                } catch (Exception __bg) { try { ModLogger.LogWarning("[SR.Build] 构建识别失败: " + __bg.Message); } catch { /* 静默：非关键路径，失败可直接忽略 */ } }
                 try { ModLogger.LogInfo("[SR] 游戏版本=" + UnityEngine.Application.version + " | 契约=v" + SRContract.Version); } catch { /* 静默：非关键路径，失败可直接忽略 */ }
                 string[] __miss = SRApi.MissingSinks();
                 int __bad = ApiSinkFailures.Count;
                 string __gv = "?";
                 try { __gv = UnityEngine.Application.version; } catch { /* 静默：非关键路径，失败可直接忽略 */ }
                 // 自检行由健康快照生成：与诊断报告 / 支持包 / CI 基线共用同一份数据。
-                HealthSnapshot __snap = Health.Capture(__gv);
+                HealthSnapshot __snap = Health.Capture(__gv, SR_UCH.Pure.BuildGate.Label(SR.BuildKindNow) + "/" + SR.BuildVersion);
                 if (__miss.Length == 0 && __bad == 0 && Features.ProblemCount == 0)
                     ModLogger.LogInfo(__snap.ToSelfTestLine("OK"));
                 else

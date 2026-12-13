@@ -16,29 +16,34 @@ namespace SR_UCH.Tweaks {
                 if (room == _keepRoom) return;
                 _keepRoom = room;
                 if (_keepHandicap > 0) {
-                    _keepHandicap = 0;               // 停止保持
+                    _keepHandicap = 0;               // 停止保持（房号已换：协议上不再跨房生效）
                     try { ApplyOwnHandicap(100); } catch (Exception __rh) { SRApi.Guard.Log("评分百分比/换房还原", __rh); }
                 }
             } catch (Exception __ex) { SRApi.Guard.Log("评分百分比/换房检测", __ex); }
         }
 
-        // 当前"房间 + 关卡"标识：大厅会话 ID 与场景名任一变化都算换房。
+        // 房间标识：只用大厅本身（房主 GSID + 参与者 GSID 集合），**不含场景名**。
+        // 含场景名会把"进出对局"判成换房，导致折扣每进一局就被清掉——这正是"对局外回来数值没重上"的原因。
         private static string CurrentRoomKey() {
             string lobby = "";
             try {
-                // 本机玩家的节点 ID（同房间内稳定，换房/重连会变）+ 房主 GSID 共同标识房间。
-                LobbyPlayer lp = FindLocalLobbyPlayer();
-                if (lp != null) lobby = lp.playerNodeID.ToString();
-                if (LobbyManager.instance != null && LobbyManager.instance.lobbySlots != null) {
-                    for (int i = 0; i < LobbyManager.instance.lobbySlots.Length; i++) {
-                        LobbyPlayer slot = LobbyManager.instance.lobbySlots[i] as LobbyPlayer;
-                        if (slot != null && slot.IsHost) { lobby += "@" + (slot.GSID ?? ""); break; }
+                LobbyManager lm = LobbyManager.instance;
+                if (lm != null && lm.lobbySlots != null) {
+                    // 参与者集合排序后拼接：同房间内稳定，换房/换人必变。
+                    List<string> ids = new List<string>();
+                    for (int i = 0; i < lm.lobbySlots.Length; i++) {
+                        LobbyPlayer slot = lm.lobbySlots[i] as LobbyPlayer;
+                        if (slot == null) continue;
+                        string g = "";
+                        try { g = slot.GSID ?? ""; } catch { g = ""; }
+                        if (slot.IsHost) g = "H" + g;
+                        if (g.Length > 0) ids.Add(g);
                     }
+                    ids.Sort(StringComparer.Ordinal);
+                    lobby = string.Join("+", ids.ToArray());
                 }
             } catch (Exception __rk) { SRApi.Guard.Log("评分百分比/房号", __rk); }
-            string scene = "";
-            try { scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name ?? ""; } catch (Exception __sc) { SRApi.Guard.Log("评分百分比/场景名", __sc); }
-            return lobby + "|" + scene;
+            return lobby;
         }
 
         private static void TickKeepHandicap() {
@@ -52,15 +57,13 @@ namespace SR_UCH.Tweaks {
                 }
                 if (Time.unscaledTime - _keepLastAt < 1f) return;
                 _keepLastAt = Time.unscaledTime;
-                foreach (Player p in PlayerManager.GetInstance()) {
-                    if (p == null) continue;
-                    LobbyPlayer lp = null;
-                    try { lp = p.AssociatedLobbyPlayer; } catch { /* 静默：非关键路径，失败可直接忽略 */ }
-                    if (lp == null || !lp.IsLocalPlayer) continue;
-                    try { if (lp.Networkhandicap != _keepHandicap) lp.SetPlayerHandicap(_keepHandicap); } catch { /* 静默：非关键路径，失败可直接忽略 */ }
-                    try { if (p.AssociatedGamePlayer != null && p.AssociatedGamePlayer.Handicap != _keepHandicap) p.AssociatedGamePlayer.CallCmdSetPlayerHandicap(_keepHandicap); } catch { /* 静默：非关键路径，失败可直接忽略 */ }
-                    break;
-                }
+                LobbyPlayer lp = FindLocalLobbyPlayer();
+                if (lp == null) return;
+                try { if (lp.Networkhandicap != _keepHandicap) lp.SetPlayerHandicap(_keepHandicap); }
+                catch (Exception __lh) { SRApi.Guard.Log("评分百分比/补发 LobbyPlayer", __lh); }
+                // GamePlayer 是关键：TallyPointBlockAllPlayers 用 item.Handicap 算分。
+                // 这里按 networkNumber 直查，不能靠 p.AssociatedLobbyPlayer 反查（局内经常为 null）。
+                PushGamePlayerHandicap(lp, _keepHandicap);
             } catch (Exception __ex) { SRApi.Guard.Log("QuickAdjust.TickKeepHandicap", __ex); }
         }
 
@@ -84,10 +87,12 @@ namespace SR_UCH.Tweaks {
                             SRApi.LogWarn("[快速调整] 已下发 " + target + "%，但本地读回 " + __lp.handicap + "%（可能被服务器或规则覆盖）");
                         }
                     } catch (Exception __v) { SRApi.Guard.Log("QuickAdjust/核实 handicap", __v); }
+                    // 先记录房号再设保持值：Reset 的比较基准必须与"开始保持"同一时刻，
+                    // 反过来写会让下一个 0.5s 检测把这次应用当成换房而立刻清掉。
+                    _keepRoom = CurrentRoomKey();
+                    _roomCheckAt = Time.unscaledTime;
                     // 100% 也要记住：它是当前生效值，归零等于放弃保持。
                     _keepHandicap = target;
-                    // 开始保持时记录当前房号，否则下一次检测会把"没记录"误判成换房。
-                    _keepRoom = CurrentRoomKey();
                     SRApi.NotifyT("评分百分比：{0}%", "Score percentage: {0}%", target);
                 }
                 else
@@ -182,20 +187,74 @@ namespace SR_UCH.Tweaks {
 
         private static void SyncLocalGamePlayerHandicap(LobbyPlayer lp, int value)
         {
+            PushGamePlayerHandicap(lp, value);
+        }
+
+        // 把 handicap 写到本机 GamePlayer（服务器权威值，TallyPointBlockAllPlayers 用它乘分）。
+        // 主机/单机：直接写 NetworkHandicap（绕开 Command 的 isServer 分支）。
+        // 房客：走原生 Command 发给房主。
+        private static bool PushGamePlayerHandicap(LobbyPlayer lp, int value)
+        {
+            try
+            {
+                GamePlayer gp = FindGamePlayerFor(lp);
+                if (gp == null) return false;
+                if (gp.Handicap == value) return true;
+                bool server = false;
+                try { server = UnityEngine.Networking.NetworkServer.active && !UnityEngine.Networking.NetworkClient.active; } catch { server = false; }
+                if (gp.isServer || server) {
+                    // 主机本身就是服务端：Command 在 CallCmd 里会被 isServer 分支拦下直接本地调用，
+                    // 但某些版本该分支不存在，直接写 SyncVar 最稳。
+                    try {
+                        gp.NetworkHandicap = value;
+                        try { SRApi.LogInfo("[评分百分比] 主机直写 GamePlayer handicap=" + value + "（net=" + gp.networkNumber + "）"); }
+                        catch (Exception __lg2) { SRApi.Guard.Log("评分百分比/直写日志", __lg2); }
+                        return true;
+                    }
+                    catch (Exception __dh) { SRApi.Guard.Log("评分百分比/主机直写", __dh); }
+                }
+                gp.CallCmdSetPlayerHandicap(value);
+                try { SRApi.LogInfo("[评分百分比] 房客下发 GamePlayer handicap=" + value + "（net=" + gp.networkNumber + "）"); }
+                catch (Exception __lg) { SRApi.Guard.Log("评分百分比/下发日志", __lg); }
+                return true;
+            }
+            catch (Exception __ex) { SRApi.Guard.Log("评分百分比/下发 GamePlayer", __ex); return false; }
+        }
+
+        // 按 networkNumber 找本机 GamePlayer：不依赖 Player.AssociatedLobbyPlayer 这层易断的关联。
+        private static GamePlayer FindGamePlayerFor(LobbyPlayer lp)
+        {
+            if (lp == null) return null;
+            int want = 0;
+            try { want = lp.networkNumber; } catch { want = 0; }
+            try
+            {
+                GamePlayer[] all = SRApi.FrameObjects<GamePlayer>();
+                if (all != null)
+                {
+                    for (int i = 0; i < all.Length; i++)
+                    {
+                        GamePlayer g = all[i];
+                        if (g == null) continue;
+                        bool local = false;
+                        try { local = g.IsLocalPlayer; } catch { local = false; }
+                        if (!local) continue;
+                        if (want > 0 && g.networkNumber != want) continue;
+                        return g;
+                    }
+                }
+            }
+            catch (Exception __ex) { SRApi.Guard.Log("评分百分比/找 GamePlayer(场景)", __ex); }
             try
             {
                 foreach (Player p in PlayerManager.GetInstance())
                 {
-                    if (p == null || p.AssociatedLobbyPlayer != lp) continue;
-                    if (p.AssociatedGamePlayer != null)
-                    {
-                        try { p.AssociatedGamePlayer.CallCmdSetPlayerHandicap(value); }
-                        catch (Exception __ex) { SRApi.Guard.Log("QuickAdjust.CallCmdSetPlayerHandicap", __ex); }
-                    }
-                    break;
+                    if (p == null) continue;
+                    if (p.AssociatedGamePlayer != null && p.AssociatedGamePlayer.IsLocalPlayer) return p.AssociatedGamePlayer;
                 }
             }
-            catch (Exception __ex) { SRApi.Guard.Log("QuickAdjust.SyncLocalGamePlayerHandicap", __ex); }
+            catch (Exception __ex) { SRApi.Guard.Log("评分百分比/找 GamePlayer(PlayerManager)", __ex); }
+            return null;
         }
 
         public static void RestoreScoreDiscount()

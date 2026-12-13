@@ -8,6 +8,7 @@ using System.Text;
 using BepInEx;
 using BepInEx.Configuration;
 using GameEvent;
+using SR_UCH.Pure;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -213,14 +214,14 @@ namespace SR_UCH.Tweaks {
             float t = Time.unscaledTime;
             _abortDeadline = 0f;
             _forceDeadline = 0f;
-            _forceRawDeadline = t + 8f;
+            _forceRawDeadline = t + JoinDeadline.SoftAfter;
         }
 
         private static void ArmWatchdog() {
             float t = Time.unscaledTime;
             // 三级时限必须全部重置，残留值会在加入别的房间后硬切场景。
-            _abortDeadline = t + 1.5f;  //第 1 级：放出被等待的遮罩
-            _forceDeadline = t + 4f;    //第 2 级：自己收尾 + 强制加载主界面
+            _abortDeadline = t + JoinDeadline.AbortAfter;  //第 1 级：放出被等待的遮罩
+            _forceDeadline = t + JoinDeadline.ForceAfter;    //第 2 级：自己收尾 + 强制加载主界面
             _forceRawDeadline = 0f;     //第 3 级：本次不预置，由 ForceMainMenu / TickWatchdog 到点才设
         }
 
@@ -307,7 +308,7 @@ namespace SR_UCH.Tweaks {
             }
             try { SRApi.ForceResetUiState(); } catch (Exception __ex) { SRApi.Guard.Log("强制返回主界面：重置界面状态", __ex); }
             // 先记 deadline 再加载：LoadScene 异步不抛异常，顺序反了会让看门狗再切一次。
-            _forceRawDeadline = Time.unscaledTime + 2f;   //5) 二级兜底
+            _forceRawDeadline = Time.unscaledTime + JoinDeadline.HardAfter;   //5) 二级兜底
             try { SceneManagerWrapper.LoadScene("MainMenu"); }
             catch (Exception e) { SRApi.LogWarn("强制加载主界面失败: " + e.Message); }
         }

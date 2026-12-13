@@ -101,17 +101,23 @@ public partial class Experiments : ITweak
         // Skip() 只置真 SkipBool 且无取消路径；关闭时反射写回 false 才能恢复按时间推进。
         private static System.Reflection.FieldInfo _fiSkip;
         private static bool _fiSkipTried;
+        private static bool _skipArmed;      // 只在本模组真正置过 SkipBool 后才需要每帧清理
         private static void ApplySkip() {
             try {
                 bool want = SRApi.GateMaster && _skipLoad != null && _skipLoad.Value;
+                // 关闭且从未置过 SkipBool：无事可做，直接跳过 FindSplash，避免空转。
+                if (!want && !_skipArmed) return;
                 LoadingInterstitialSplash sp = FindSplash();
-                if (sp == null) return;
+                if (sp == null) { _skipArmed = false; return; }
                 if (want) {
                     if (sp.State == UISplashScreen.STATE.FADING_IN || sp.State == UISplashScreen.STATE.SHOW
-                        || sp.State == UISplashScreen.STATE.FADING_OUT)
+                        || sp.State == UISplashScreen.STATE.FADING_OUT) {
                         sp.Skip();
+                        _skipArmed = true;
+                    }
                 } else {
                     ClearSkip(sp);
+                    _skipArmed = false;
                 }
             } catch (Exception __ex) { SRApi.Guard.Log("跳过加载动画", __ex); }
         }

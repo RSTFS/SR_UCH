@@ -7,6 +7,7 @@ using System.Text;
 using BepInEx;
 using BepInEx.Configuration;
 using GameEvent;
+using SR_UCH.Pure;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -23,14 +24,14 @@ namespace SR_UCH.Tweaks {
                 // _returnAttemptedAt 必须一并清零，否则之后每次「退出/解散」都会跳过 HostEndedGame 广播。
                 _returnAttemptedAt = 0f;
             }
-            if (_abortDeadline > 0f && now >= _abortDeadline) {
+            if (JoinDeadline.Due(_abortDeadline, now)) {
                 _abortDeadline = 0f;
                 string sc = SceneManager.GetActiveScene().name;
                 if (sc == "MainMenu") { _forceDeadline = 0f; return; }
                 SRApi.LogWarn("[联机] 回家超时（场景 " + sc + "）-> 放出加载遮罩让流程继续");
                 NudgeSplash();
             }
-            if (_forceDeadline > 0f && now >= _forceDeadline) {
+            if (JoinDeadline.Due(_forceDeadline, now)) {
                 _forceDeadline = 0f;
                 if (SceneManager.GetActiveScene().name == "MainMenu") return;
                 SRApi.LogWarn("[联机] 仍卡在加载动画 -> 强制回主界面");
@@ -46,7 +47,7 @@ namespace SR_UCH.Tweaks {
                 catch (Exception e) { SRApi.LogWarn("强制加载主界面失败: " + e.Message); }
                 _forceRawDeadline = now + 2f;
             }
-            if (_forceRawDeadline > 0f && now >= _forceRawDeadline) {
+            if (JoinDeadline.Due(_forceRawDeadline, now)) {
                 _forceRawDeadline = 0f;
                 if (SceneManager.GetActiveScene().name == "MainMenu") return;
                 SRApi.LogWarn("[联机] 温和加载仍未进主界面 -> 直接切场景 MainMenu");

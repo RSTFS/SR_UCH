@@ -170,6 +170,26 @@ public partial class SR {
             return modes;
         }
 
+        // 构建闸门：仅当构建判定为 broken，且该功能的显示名/id 出现在反射失效归属里才关闭。
+        // 归属靠 RefOverride 传来的显示名匹配，匹配不上就不关——宁可漏关，不可错关
+        // （纯 UI 功能不该被玩法的反射缺项连坐）。
+        private static bool BuildBlocks(Type impl) {
+            if (SR.BuildKindNow != SR_UCH.Pure.BuildKind.Broken) return false;
+            HashSet<string> bad = SR.BrokenFeatures;
+            if (bad == null || bad.Count == 0) return false;
+            try {
+                IList<FeatureInfo> all = Features.All;
+                for (int i = 0; i < all.Count; i++) {
+                    FeatureInfo fi = all[i];
+                    if (fi == null || fi.Impl != impl) continue;
+                    if (!string.IsNullOrEmpty(fi.Id) && bad.Contains(fi.Id)) return true;
+                    if (!string.IsNullOrEmpty(fi.Name) && bad.Contains(fi.Name)) return true;
+                    return false;
+                }
+            } catch (Exception __bb) { Guard.Log("构建闸门查询", __bb); }
+            return false;
+        }
+
         internal static bool FeatureAllowed(Type impl) {
             if (impl == null) return true;
             try {
@@ -177,7 +197,7 @@ public partial class SR {
                 bool cached;
                 if (_allowedCache.TryGetValue(impl, out cached)) return cached;
                 int modes = ModesOf(impl);
-                bool ok = modes == 0 || (modes < 0) || GateModeAllows((ModeMask)modes);
+                bool ok = !BuildBlocks(impl) && (modes == 0 || (modes < 0) || GateModeAllows((ModeMask)modes));
                 _allowedCache[impl] = ok;
                 return ok;
             } catch (Exception __fa) { Guard.Log("功能模式门控", __fa); return true; }

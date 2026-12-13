@@ -9,10 +9,11 @@ namespace SR_UCH.Tweaks {
 
     internal static class Health {
 
-        internal static HealthSnapshot Capture(string gameVersion) {
+        internal static HealthSnapshot Capture(string gameVersion, string build = null) {
             HealthSnapshot s = new HealthSnapshot();
             try {
                 s.Game = string.IsNullOrEmpty(gameVersion) ? "?" : gameVersion;
+                s.Build = string.IsNullOrEmpty(build) ? "?" : build;
                 s.Contract = SRContract.Version.ToString(CultureInfo.InvariantCulture);
                 s.PatchOk = SR.AuditPatchOk;
                 s.PatchTotal = SR.AuditPatchTotal;
@@ -77,13 +78,14 @@ namespace SR_UCH.Tweaks {
         }
 
         internal static string DiagnosticText(string gameVersion) {
-            try { return Capture(gameVersion).ToText(); }
+            try { return Capture(gameVersion, SR_UCH.Pure.BuildGate.Label(SR.BuildKindNow) + "/" + SR.BuildVersion).ToText(); }
             catch (Exception ex) { SR.Guard.Log("健康快照/文本", ex); return "=== SR_UCH 诊断报告 ===\n(采集失败: " + ex.GetType().Name + ")\n"; }
         }
 
         internal static string DiagnosticJson(string gameVersion) {
-            try { return Capture(gameVersion).ToJson(); }
+            try { return Capture(gameVersion, SR_UCH.Pure.BuildGate.Label(SR.BuildKindNow) + "/" + SR.BuildVersion).ToJson(); }
             catch (Exception ex) { SR.Guard.Log("健康快照/JSON", ex); return "{\"schema\":1,\"verdict\":\"FAIL\"}"; }
         }
     }
 }
+

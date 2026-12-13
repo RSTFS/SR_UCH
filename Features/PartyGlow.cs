@@ -12,6 +12,7 @@ namespace SR_UCH.Tweaks {
         private const string Sec = "品质光芒";
         private const string GlowName = "SR_UCH_RarityGlow";
         private const float ScanInterval = 0.05f;   // 道具出现后光晕尽快跟上
+        private const float IdleScanInterval = 0.25f; // 盒外无道具时降频，避免每 50ms 全场景扫一遍
 
         // 6 档：0 泛滥 / 1 普通 / 2 精良 / 3 稀有 / 4 史诗 / 5 传说；-1 = 禁用（不出现）
         private static readonly string[] TierZh = { "泛滥", "普通", "精良", "稀有", "史诗", "传说" };
@@ -39,7 +40,8 @@ namespace SR_UCH.Tweaks {
         private static float _nextScan;
         private static int _wMin = int.MaxValue, _wMax = 0;   // 本盒出现过的权重范围（相对分档用）
         private static int[] _wCache = new int[0];            // 本轮扫描每件道具的权重（两遍扫描共用）
-        // 权重按实例缓存：GetItemFilterWeight 每次全盒重算是主要开销；实例本局不变。
+        private static readonly PickableBlock[] EmptyBlocks = new PickableBlock[0];   // 稳态零分配：空结果复用
+        // 权重按预制体缓存：同一预制体的抽取权重相同；不随道具实例销毁/复用时 ID 漂移。
         private static readonly System.Collections.Generic.Dictionary<int, int> _wById = new System.Collections.Generic.Dictionary<int, int>();
         // 我们创建过的光晕 Transform 弱登记：只用于清理，不参与分级/查询。
         private static readonly List<Transform> _made = new List<Transform>();
@@ -108,6 +110,7 @@ namespace SR_UCH.Tweaks {
         public void Shutdown() {
             RemoveAll();
             try { _glowById.Clear(); } catch (Exception __gl) { SRApi.Guard.Log("品质光芒/光晕缓存", __gl); }
+            _wById.Clear();
             if (_glowSprite != null) {
                 try { UnityEngine.Object.Destroy(_glowSprite); }
                 catch (Exception ex) { SRApi.Guard.Log("品质光芒/释放贴图", ex); }
@@ -122,9 +125,10 @@ namespace SR_UCH.Tweaks {
             _nextScan = Time.unscaledTime + ScanInterval;
             try {
                 _wMin = int.MaxValue; _wMax = 0;
+                bool anyInBox = false;
 
                 PickableBlock[] all = SRApi.FrameObjects<PickableBlock>();
-                if (all == null) all = new PickableBlock[0];   // 拿不到也要走清理，避免光晕残留
+                if (all == null) all = EmptyBlocks;   // 拿不到也要走清理，避免光晕残留
                 if (_wCache.Length < all.Length) _wCache = new int[all.Length];
                 // 第一遍：先统计全盒权重范围并缓存每件权重，第二遍不再重算。
                 for (int i = 0; i < all.Length; i++) {
@@ -134,7 +138,7 @@ namespace SR_UCH.Tweaks {
                     try {
                         Placeable __pl = pb0.placeablePrefab;
                         if (__pl != null) {
-                            int __id = pb0.GetInstanceID();
+                            int __id = __pl.GetInstanceID();
                             int __w;
                             if (!_wById.TryGetValue(__id, out __w)) {
                                 __w = BlockGroup.GetItemFilterWeight(__pl, 1);
@@ -142,6 +146,7 @@ namespace SR_UCH.Tweaks {
                                 _wById[__id] = __w;
                             }
                             _wCache[i] = __w;
+                            anyInBox = true;
                             if (__w > 0) { if (__w < _wMin) _wMin = __w; if (__w > _wMax) _wMax = __w; }
                         }
                     } catch (Exception __ww) { SRApi.Guard.Log("品质光芒/权重范围", __ww); }
@@ -154,6 +159,9 @@ namespace SR_UCH.Tweaks {
                     if (tier < 0) { HideGlow(pb); continue; }
                     ApplyGlow(pb, tier);
                 }
+                // 当前盒子已空：本轮结束，清掉按预制体积累的权重表，下一盒重新建。
+                if (!anyInBox && _wById.Count > 0) _wById.Clear();
+                if (!anyInBox) _nextScan = Time.unscaledTime + IdleScanInterval;   // 盒外降频，不空转
                 // 被拿走的道具已不在 FrameObjects 结果里：按缓存反查，把残留光晕关掉。
                 SyncRemovedGlows(all);
                 if (_made.Count > 64) PruneMade();   // 跨局累积的已销毁条目

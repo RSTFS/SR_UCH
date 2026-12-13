@@ -65,8 +65,8 @@ public partial class SR {
 
                 bool __cfgOk = SR.OrphanKeyCount == 0 && SR.FallbackSectionCount == 0;
                 Card(bad == 0 && __cfgOk, Tid("8a71957dff", "目标与配置", "Targets & config"),
-                    bad == 0 ? T(SR.AuditPatchOk + "/" + SR.AuditPatchTotal + " 补丁 · " + SR.AuditRefOk + "/" + SR.AuditRefTotal + " 反射 · 孤儿键 " + SR.OrphanKeyCount + " · 异常 " + SR.Guard.WarnCount,
-                                 SR.AuditPatchOk + "/" + SR.AuditPatchTotal + " patches · " + SR.AuditRefOk + "/" + SR.AuditRefTotal + " members · orphan keys " + SR.OrphanKeyCount + " · errors " + SR.Guard.WarnCount)
+                    bad == 0 ? T("构建 " + SR_UCH.Pure.BuildGate.Label(SR.BuildKindNow) + " · " + SR.AuditPatchOk + "/" + SR.AuditPatchTotal + " 补丁 · " + SR.AuditRefOk + "/" + SR.AuditRefTotal + " 反射 · 孤儿键 " + SR.OrphanKeyCount + " · 异常 " + SR.Guard.WarnCount,
+                                 "build " + SR_UCH.Pure.BuildGate.Label(SR.BuildKindNow) + " · " + SR.AuditPatchOk + "/" + SR.AuditPatchTotal + " patches · " + SR.AuditRefOk + "/" + SR.AuditRefTotal + " members · orphan keys " + SR.OrphanKeyCount + " · errors " + SR.Guard.WarnCount)
                              : T(bad + " 项失效", bad + " broken"),
                     delegate {
                         if (bad > 0) {

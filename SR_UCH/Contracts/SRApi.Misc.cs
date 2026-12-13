@@ -164,6 +164,12 @@ namespace SR_UCH {
                 try { return action(); } catch (Exception ex) { Warn(what, ex); return fallback; }
             }
             public static void Log(string what, Exception ex) { Warn(what, ex); }
+            // 状态类失败专用：日志之外再把事件码收进 HealthSnapshot，避免只留在本地日志。
+            internal static void LogState(string what, Exception ex) {
+                Warn(what, ex);
+                SrErrorSink.Record(HealthCode.DegradedCatch, "guard", what,
+                    ex != null ? ex.Message : "", SrSeverity.Warn);
+            }
 
             private static void Warn(string what, Exception ex) {
                 try {

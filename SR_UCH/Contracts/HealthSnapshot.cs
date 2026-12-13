@@ -51,7 +51,7 @@ namespace SR_UCH {
         internal const int Version = 1;
 
         internal static readonly string[] Fields = new string[] {
-            "schema", "verdict", "game", "contract", "patches_ok", "patches_total",
+            "schema", "verdict", "game", "build", "contract", "patches_ok", "patches_total",
             "reflection_ok", "reflection_total", "features", "feature_problems",
             "plugins", "boot_timings", "sink_ok", "sink_total", "missing_sinks",
             "errors", "last_what", "last_error", "issues", "events"
@@ -80,6 +80,7 @@ namespace SR_UCH {
 
     internal sealed class HealthSnapshot {
         internal string Game = "?";
+        internal string Build = "?";   // 构建三态 + 版本串，如 "known/1.9.03"；只观测，不参与 Verdict
         internal string Contract = "0";
         internal int PatchOk, PatchTotal, RefOk, RefTotal;
         internal int FeaturesCount, FeatureProblems;
@@ -125,6 +126,7 @@ namespace SR_UCH {
             StringBuilder sb = new StringBuilder();
             sb.AppendLine("=== SR_UCH 诊断报告 ===");
             sb.Append("游戏版本: ").AppendLine(Game);
+            sb.Append("构建: ").AppendLine(Build ?? "?");
             sb.Append("契约版本: v").AppendLine(Contract);
             sb.Append("补丁: ").Append(PatchOk).Append("/").Append(PatchTotal)
               .Append("  反射: ").Append(RefOk).Append("/").Append(RefTotal).AppendLine();
@@ -161,6 +163,7 @@ namespace SR_UCH {
             JStr(sb, "schema", HealthSchema.Version.ToString(CultureInfo.InvariantCulture), false, true);
             JStr(sb, "verdict", Verdict(), false, false);
             JStr(sb, "game", Game, false, false);
+            JStr(sb, "build", Build, false, false);
             JStr(sb, "contract", Contract, false, false);
             JNum(sb, "patches_ok", PatchOk); JNum(sb, "patches_total", PatchTotal);
             JNum(sb, "reflection_ok", RefOk); JNum(sb, "reflection_total", RefTotal);

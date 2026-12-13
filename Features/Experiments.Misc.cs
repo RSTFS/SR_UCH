@@ -6,6 +6,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using GameEvent;
 using HarmonyLib;
+using SR_UCH.Pure;
 using UnityEngine;
 
 namespace SR_UCH.Tweaks {
@@ -146,10 +147,16 @@ public partial class Experiments : ITweak
                     _followLastMul = -1f;   // 状态文案随之失效
                     return;
                 }
-                // 已知相机还活着就直接用，避免每 0.5s 一次全场景 FindObjectsOfType。
+                // 已知相机还活着就直接用；否则走静态/大厅缓存，避免全场景 FindObjectsOfType。
                 ZoomCamera zc = _followZc;
                 if (zc == null) {
-                    try { ZoomCamera[] zs = SRApi.FrameObjects<ZoomCamera>(); zc = zs != null && zs.Length > 0 ? zs[0] : null; } catch { /* 静默：非关键路径，失败可直接忽略 */ }
+                    try {
+                        Camera direct = ZoomCamera.CurrentZoomCamera;
+                        if (direct != null) zc = direct.GetComponent<ZoomCamera>();
+                    } catch { /* 静默：非关键路径，失败可直接忽略 */ }
+                    if (zc == null) {
+                        try { LobbyManager lm = LobbyManager.instance; if (lm != null) zc = lm.GetCurrentZoomCamera(); } catch { /* 静默：非关键路径，失败可直接忽略 */ }
+                    }
                 }
                 if (zc == null) return;
                 if (_followZc != zc) { _followZc = zc; _followOrig = -1f; }   // 相机换了就重取原值
@@ -167,7 +174,7 @@ public partial class Experiments : ITweak
         // 启用时把滑条与 _savedFov 同步为相机当前视野。
         private static void OnLockChanged(object s, EventArgs e) {
             try {
-                if (_on != null && _on.Value) { float v = CurrentFov(); _fov.Value = Mathf.Clamp(v, MinFov, MaxFov); _savedFov = v; Camera g = GameCamera(); if (g != null) { try { if (g.orthographic) g.orthographicSize = _fov.Value; else g.fieldOfView = _fov.Value; } catch { /* 静默：非关键路径，失败可直接忽略 */ } } }
+                if (_on != null && _on.Value) { float v = CurrentFov(); _fov.Value = Mathf.Clamp(v, MinFov, MaxFov); _savedFov = v; Camera g = GameCamera(); _fovCam = g; if (g != null) { try { if (g.orthographic) g.orthographicSize = _fov.Value; else g.fieldOfView = _fov.Value; } catch { /* 静默：非关键路径，失败可直接忽略 */ } } }
                 // 通知须说明实际效果：模式受限时“开了也不生效”，但不弹「仅XX模式」提示。
                 if (_on != null && _on.Value && !FreeplayMode()) return;
                 SRApi.Notify((_on != null && _on.Value) ? SRApi.Tid("a1adadb005", "自由相机：开", "Free camera: ON")
@@ -224,13 +231,16 @@ public partial class Experiments : ITweak
             } catch (Exception __ex) { SRApi.Guard.Log("自由相机 滚轮", __ex); return false; }
         }
         // 每帧幂等：满足条件时相机 FOV 跟随滑条值。
-        private static float _savedFov = -1f;   // 开启时的原视野，关闭/菜单场景还原用
+        private static Camera _fovCam;          // 快照绑定的相机：换相机必须重取原值
+        private static float _savedFov = FovSnapshotRules.NoValue;   // 开启时的原视野，关闭/菜单场景还原用
         // 三道闸：开关开、只改游戏相机、仅游戏进行中；任一不满足就还原已改的 FOV。
         public static void ApplyToCamera(Camera cam) {
             try {
                 if (cam == null) return;
                 Camera g = GameCamera();
                 if (g == null || cam != g) return;
+                // 快照必须绑定到具体相机：换相机（菜单→局内）后旧快照作废，先重取原值再改。
+                if (FovSnapshotRules.NeedsCapture(_fovCam == cam, _savedFov)) { _fovCam = cam; _savedFov = FovSnapshotRules.NoValue; }
                 // 未开启（含总开关关闭）：写回原视野后返回；核心分发不带门控，须自行判定。
                 if (!SRApi.GateMaster || _on == null || !_on.Value) {
                     RestoreFov(cam);
@@ -242,15 +252,23 @@ public partial class Experiments : ITweak
                 bool inGame = false;
                 try { inGame = (UnityEngine.Cursor.lockState != CursorLockMode.None) || !UnityEngine.Cursor.visible; } catch { inGame = true; }
                 if (!inGame) { RestoreFov(cam); return; }
+                // 真正写入前抓取一次原值：菜单里打开时上面会还原并清空快照，
+                // 进局后若不在此重抓，关闭功能就永远还原不回游戏默认 FOV。
+                if (FovSnapshotRules.NeedsCapture(true, _savedFov)) _savedFov = FovSnapshotRules.Capture(cam.orthographic ? cam.orthographicSize : cam.fieldOfView);
                 if (cam.orthographic) cam.orthographicSize = Mathf.Clamp(_fov.Value, MinFov, MaxFov);
                 else cam.fieldOfView = Mathf.Clamp(_fov.Value, MinFov, MaxFov);
             } catch { /* 静默：非关键路径，失败可直接忽略 */ }
         }
         // 还原开启时抓到的原视野并清掉标记（两个早退分支共用）。
         private static void RestoreFov(Camera cam) {
-            if (_savedFov <= 0f || cam == null) return;
-            try { if (cam.orthographic) cam.orthographicSize = _savedFov; else cam.fieldOfView = _savedFov; } catch { /* 静默：非关键路径，失败可直接忽略 */ }
-            _savedFov = -1f;
+            if (cam == null) { _fovCam = null; _savedFov = FovSnapshotRules.NoValue; return; }
+            if (_savedFov > 0f) {
+                try { if (cam.orthographic) cam.orthographicSize = _savedFov; else cam.fieldOfView = _savedFov; }
+                catch (Exception __rf) { SRApi.Guard.LogState("自由相机/还原视野", __rf); }
+                SRApi.LogInfo("[自由相机] 已还原 FOV=" + _savedFov.ToString("0.0"));
+            }
+            _fovCam = null;
+            _savedFov = FovSnapshotRules.NoValue;
         }
     }
     // 实验 · 跨平台联机：反射定位游戏自己的 CrossPlatformToggle，读/写/尝试让游戏落盘。

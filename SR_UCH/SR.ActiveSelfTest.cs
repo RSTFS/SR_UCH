@@ -13,6 +13,10 @@ public partial class SR {
     // MainPlugin.Awake 记录的各启动阶段耗时（"A=12ms B=3ms …"），自检/诊断/日志共用。
     internal static string BootTimings;
 
+    // 单个功能初始化超过阈值的名字与耗时（"巡逻 312ms, 联机 180ms"）；空串=没有慢功能。
+    // 只用于定位 InitializeTweaks 里到底谁慢，不参与任何判定。
+    internal static string SlowInit = "";
+
     private static List<string> _stResults;
     private static int _stPass, _stFail;
 

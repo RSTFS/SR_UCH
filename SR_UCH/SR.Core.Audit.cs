@@ -141,11 +141,19 @@ public partial class SR {
             return false;
         }
 
+        // 归属：RefOverride 传进来的是功能显示名，多个功能共用同一成员时会被拼成 "A / B"，
+        // 这里按 "/" 拆开逐个登记，构建闸门据此判断"该关哪个功能"。
+        private static void AddBrokenFeature(string attr) {
+            string[] names = SR_UCH.Pure.BuildGate.Attribution(attr);
+            for (int i = 0; i < names.Length; i++) BrokenFeatures.Add(names[i]);
+        }
+
         public static void RefAudit() {
             if (_refAudited) return;
             _refAudited = true;
             try { PatchAudit(); } catch (Exception __ex) { Guard.Log("SR.Patch 启动自检", __ex); }
             try {
+                BrokenFeatures.Clear();
                 if (_refFeature.Count == 0) return;
                 int ok = 0;
                 List<string> failed = new List<string>();
@@ -160,13 +168,14 @@ public partial class SR {
                     }
                     if (found) ok++;
                     else { failed.Add(kv.Key + "（" + kv.Value + "）");
-                           _auditIssues.Add(new AuditIssue { Kind = "反射", Target = kv.Key, Scope = kv.Value }); }
+                           _auditIssues.Add(new AuditIssue { Kind = "反射", Target = kv.Key, Scope = kv.Value });
+                           AddBrokenFeature(kv.Value); }
                 }
                 AuditRefTotal = _refFeature.Count; AuditRefOk = ok;
 
                 for (int i = 0; i < failed.Count; i++) {
                     AuditWarn("[SR.Ref]   ✗ " + failed[i]
-                        + " -> 该功能已禁用。游戏更新导致改名时，请等新版模组适配（旧的在 cfg [Reflection] 段填新成员名能力已删除，照着做是无效的）。");
+                        + " -> 依赖该项的功能会自行降级（不做自动禁用，构建状态见 [SR.Build]）。游戏更新导致改名时，请等新版模组适配（旧的在 cfg [Reflection] 段填新成员名能力已删除，照着做是无效的）。");
                 }
             } catch (Exception __ex) { Guard.Log("SR.Ref 启动自检", __ex); }
         }

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using BepInEx;
 using BepInEx.Configuration;
 using HarmonyLib;
+using SR_UCH.Pure;
 using UnityEngine;
 using UnityEngine.Networking;
 namespace SR_UCH.Tweaks {
@@ -136,13 +137,16 @@ public class LevelPartyBox : ITweak {
 
         public static void RefreshPartyBox() {
             try {
-                BoxBusyUntil = Time.unscaledTime + BoxBusySeconds;   // 重建期间自动道具别动
                 VersusControl vc = UnityEngine.Object.FindObjectOfType<VersusControl>();
                 if (vc == null) return;   // 非派对模式静默跳过
                 PartyBox pb = UnityEngine.Object.FindObjectOfType<PartyBox>();
                 if (pb == null) { SRApi.NotifyT("未找到派对盒", "Party box not found"); return; }
                 // 道具由房主生成并需服务器广播，提示文案由 SR 统一给出。
-                if (!SRApi.CanDoHost()) return;
+                bool canHost = SRApi.CanDoHost();
+                if (!PartyBoxGate.CanArmBusy(canHost, pb != null, vc != null)) return;
+                // 只在房主确认执行后进入重建窗口；客机按键不得在本地抑制自动道具。
+                BoxBusyUntil = Time.unscaledTime + BoxBusySeconds;
+                SRApi.LogInfo("[派对盒] 房主刷新：进入忙碌窗口");
                 int oldPieces = DestroyPartyBoxPieces(pb); // 旧道具必须广播销毁：内部 ClearPieces 只用 Object.Destroy
                 System.Reflection.MethodInfo show = SRApi.Ref.Method(typeof(VersusControl), "showPartyBox", "关卡派对盒流程");
                 if (show != null) {
@@ -152,9 +156,10 @@ public class LevelPartyBox : ITweak {
                 } else {
                     FallbackRefresh(pb, oldPieces); // 兜底：手工走同样两步
                 }
-                // 若 Phase 不是 PLACE，选完道具放不下，须让全员进入放置状态。
-                ForcePlacePhase(vc);
-            } catch (System.Exception e) { SRApi.LogWarn("刷新派对盒失败: " + e.Message); }
+                // 只有当前不在放置阶段时才需要补这一次：VersusControl.ToPlaceMode() 末尾会
+                // roundNumber++，已在 PLACE 时再调一遍等于凭空多走一回合（HUD 回合数、混乱牌组都会误判）。
+                if (vc.Phase != GameControl.GamePhase.PLACE) ForcePlacePhase(vc);
+            } catch (System.Exception e) { SRApi.Guard.LogState("刷新派对盒失败", e); }
         }
 
         // 让全员进入放置状态：优先调原生 ToPlaceMode()；回退为设 nextPhase=PLACE 并同步放置光标。
@@ -183,10 +188,13 @@ public class LevelPartyBox : ITweak {
 
         internal static void ClosePartyBox() {
             try {
-                BoxBusyUntil = Time.unscaledTime + BoxBusySeconds;   // 关闭期间自动道具别动
                 VersusControl vc = UnityEngine.Object.FindObjectOfType<VersusControl>();
                 if (vc == null) return;   // 非派对模式静默跳过
-                if (!SRApi.CanDoHost()) return;
+                bool canHost = SRApi.CanDoHost();
+                if (!PartyBoxGate.CanArmBusy(canHost, true, vc != null)) return;
+                // 只有房主真能推进相位时才进入关闭窗口，客机按键不产生本地副作用。
+                BoxBusyUntil = Time.unscaledTime + BoxBusySeconds;
+                SRApi.LogInfo("[派对盒] 房主关闭：进入忙碌窗口");
                 // 两字段是 VersusControl 的 protected 成员，须走 SRApi.Ref.Field 并登记。
                 System.Reflection.FieldInfo pt = SRApi.Ref.Field(typeof(VersusControl), "placementTimer",
                     "关卡派对盒：关闭（把原生放置计时推到结束）");

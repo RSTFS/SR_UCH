@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using GameEvent;
 using HarmonyLib;
+using SR_UCH.Pure;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -292,6 +293,8 @@ namespace SR_UCH.Tweaks {
             SelfReg();
             _mp = plugin;
             ConfigEntry<bool> enabled = _mp.Config.Bind("Destroy Blocks", "Enabled", false, "方块破坏功能总开关（仅房主可用）");
+            // 模式受限时把该行置灰（否则挑战模式里勾了没反应）：门控与 FeatureAllowed 同源。
+            SRApi.Ctl.RegisterRowGate(enabled, delegate { return SRApi.FeatureAllowed(typeof(DestroyBlocks)); });
             Enabled = enabled.Value;
             System.EventHandler __h_enabled_1 = (s, e) => Enabled = enabled.Value;
             enabled.SettingChanged += __h_enabled_1;
@@ -421,7 +424,7 @@ namespace SR_UCH.Tweaks {
             // 仅派对 / 创意 / 自由建造模式；模式掩码由 FeatureAllowed 统一判定。
             if (!SRApi.FeatureAllowed(typeof(DestroyBlocks))) return;
             // 权限：仅房主可删除；房客可高亮、换目标、看信息条，按删除键给提示。
-            bool canDestroy = SRApi.CanControlLocally || AllowClientsOn;
+            bool canDestroy = DestroyAuth.CanDestroy(SRApi.CanControlLocally, AllowClientsOn);
             if (SRApi.ComboKeyDown(_toggleKey)) {
                 _altDown = true;
                 _wheelPicked = null;   // 新的一次触发：清掉滚轮选中项，回到默认选中

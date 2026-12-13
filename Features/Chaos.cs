@@ -294,7 +294,7 @@ namespace SR_UCH.Tweaks {
                 LobbyManager lm = SafeLobby();
                 GameControl gc = (lm != null) ? lm.CurrentGameController : null;
                 if (gc == null) return;
-                if (SR_UCH.Pure.RoundTruth.Step(ref _rs, gc.RoundNumber, false)) _roundAdvancePending++;
+                if (SR_UCH.Pure.RoundTruth.Step(ref _rs, gc.RoundNumber)) _roundAdvancePending++;
             } catch (Exception __rt) { SRApi.Guard.Log("混乱牌组/真回合判定", __rt); }
         }
 

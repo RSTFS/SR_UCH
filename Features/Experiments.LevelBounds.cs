@@ -637,7 +637,19 @@ namespace SR_UCH.Tweaks {
                 _colOrig.Clear();
                 rb.Add("碰撞体×" + nc);
                 int nf = 0;
-                foreach (KeyValuePair<MonoBehaviour, bool> kv in _fixWas) { if (kv.Key == null) continue; kv.Key.enabled = kv.Value; nf++; }
+                foreach (KeyValuePair<MonoBehaviour, bool> kv in _fixWas) {
+                    if (kv.Key == null) continue;
+                    FixCameraToBoundaries fx = kv.Key as FixCameraToBoundaries;
+                    if (fx != null) {
+                        // 与 SuppressFixCamera(false) 同一收口语义：不能只还原 enabled。
+                        // 该组件配置完会置 isCameraConfigured 并自关，直接按旧 enabled 还原会让相机永远没人接管。
+                        fx.isCameraConfigured = false;
+                        if (!fx.enabled) fx.enabled = true;
+                    } else {
+                        kv.Key.enabled = kv.Value;
+                    }
+                    nf++;
+                }
                 _fixWas.Clear();
                 rb.Add("FixCamera×" + nf);
                 int nig = 0;
@@ -662,7 +674,8 @@ namespace SR_UCH.Tweaks {
                 if (_zcTouched) { try { ZoomCamera zr = Zc(); if (zr != null && !_zcWasEnabled && zr.enabled) zr.enabled = false; } catch { /* 静默：非关键路径，失败可直接忽略 */ } }
                 _zcTouched = false;
                 Status = "（已还原为游戏原值）" + string.Join(" ", rb.ToArray());
-            } catch (Exception __ex) { Status = "（还原异常：" + __ex.Message + "）已还原：" + string.Join(" ", rb.ToArray()); SRApi.Guard.Log("关卡边界 还原", __ex); }
+                SRApi.LogInfo("[关卡边界] 还原完成：" + Status);
+            } catch (Exception __ex) { Status = "（还原异常：" + __ex.Message + "）已还原：" + string.Join(" ", rb.ToArray()); SRApi.Guard.LogState("关卡边界 还原", __ex); }
             _hardNote = null;
             _camDiagDone = false;
         }
